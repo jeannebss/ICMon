@@ -6,6 +6,7 @@ package ch.epfl.cs107.icmon.area;/*
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.area.AreaBehavior;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
+import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.window.Window;
 import ch.epfl.cs107.icmon.handler.ICMonInteractionVisitor;
 
@@ -41,11 +42,11 @@ public class ICMonBehavior extends AreaBehavior {
         GRASS(-16743680, AllowedWalkingType.FEET);
 
         final int type;
-        final AllowedWalkingType isWalkable;
+        final AllowedWalkingType walkingType;
 
         ICMonCellType(int type, AllowedWalkingType allowedWalkingType) {
             this.type = type;
-            this.isWalkable = allowedWalkingType;
+            this.walkingType = allowedWalkingType;
         }
 
         public static ICMonCellType toType(int type) {
@@ -65,6 +66,7 @@ public class ICMonBehavior extends AreaBehavior {
     public class ICMonCell extends AreaBehavior.Cell {
         /// Type of the cell following the enum
         private final ICMonCellType type;
+        private boolean taken = false;
 
         /**
          * Default Tuto2Cell Constructor
@@ -80,12 +82,15 @@ public class ICMonBehavior extends AreaBehavior {
 
         @Override
         protected boolean canLeave(Interactable entity) {
+            taken=false;
             return true;
         }
 
         @Override
         protected boolean canEnter(Interactable entity) {
-            return entity.takeCellSpace();
+            boolean result =  entity.takeCellSpace() && !(type.walkingType==AllowedWalkingType.NONE) && !taken ;
+            taken=true;
+            return result;
         }
 
         @Override
@@ -99,14 +104,13 @@ public class ICMonBehavior extends AreaBehavior {
         }
 
         //get the AllowedWalkingType of a cell
-        public AllowedWalkingType isWalkable(){
-            return type.isWalkable;
+        public AllowedWalkingType walkingType(){
+            return type.walkingType;
         }
 
         @Override
         public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
             ((ICMonInteractionVisitor) v).interactWith(this , isCellInteraction);
         }
-
     }
 }

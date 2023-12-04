@@ -4,16 +4,27 @@ package ch.epfl.cs107.icmon;/*
  */
 
 import ch.epfl.cs107.icmon.actor.ICMonPlayer;
+import ch.epfl.cs107.icmon.actor.items.ICBall;
 import ch.epfl.cs107.icmon.area.ICMonArea;
 import ch.epfl.cs107.icmon.area.maps.Town;
+import ch.epfl.cs107.icmon.gamelogic.actions.*;
+import ch.epfl.cs107.icmon.gamelogic.events.CollectItemEvent;
+import ch.epfl.cs107.icmon.gamelogic.events.EndOfTheGameEvent;
+import ch.epfl.cs107.icmon.gamelogic.events.ICMonEvent;
+import ch.epfl.cs107.icmon.handler.ICMonInteractionVisitor;
 import ch.epfl.cs107.play.areagame.AreaGame;
+import ch.epfl.cs107.play.areagame.actor.Interactable;
+import ch.epfl.cs107.play.engine.actor.Actor;
 import ch.epfl.cs107.play.io.FileSystem;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.window.Keyboard;
 import ch.epfl.cs107.play.window.Window;
 
-    public final class ICMon extends AreaGame {
+import java.util.ArrayList;
+import java.util.List;
+
+public final class ICMon extends AreaGame {
 
     /** ??? */
     public final static float CAMERA_SCALE_FACTOR = 13.f;
@@ -23,7 +34,13 @@ import ch.epfl.cs107.play.window.Window;
     private ICMonPlayer player;
     /** ??? */
     private int areaIndex;
-
+    /** ??? */
+    private List<ICMonEvent> currentEvents = new ArrayList<>();
+    private List<ICMonEvent> registeredEvents= new ArrayList<>();;
+    private List<ICMonEvent> unregisteredEvents= new ArrayList<>();;
+    /** ??? */
+    private ICMonGameState gameState = new ICMonGameState();
+    private ICMonEventManager eventManager = new ICMonEventManager();
     /**
      * ???
      */
@@ -55,9 +72,16 @@ import ch.epfl.cs107.play.window.Window;
     @Override
     public void update(float deltaTime) {
         super.update(deltaTime);
+        currentEvents.removeAll(unregisteredEvents);
+        currentEvents.addAll(registeredEvents);
+        registeredEvents.clear();
+        unregisteredEvents.clear();
         Keyboard keyboard = getCurrentArea().getKeyboard() ;
-        if (keyboard.get(Keyboard.R).isDown()){
+        if (keyboard.get(Keyboard.R).isPressed()){
             this.initArea(areas[areaIndex]);
+        }
+        for (ICMonEvent event : currentEvents){
+            event.update(deltaTime);
         }
     }
 
@@ -85,11 +109,17 @@ import ch.epfl.cs107.play.window.Window;
     private void initArea(String areaKey) {
         ICMonArea area = (ICMonArea) setCurrentArea(areaKey, true);
         DiscreteCoordinates coords = area.getPlayerSpawnPosition();
-        player = new ICMonPlayer(area, Orientation.DOWN, coords, "actors/player");
+        player = new ICMonPlayer(area, Orientation.DOWN, coords, "actors/player", gameState);
         player.enterArea(area, coords);
         player.centerCamera();
+        ICBall ball = new ICBall(area,new DiscreteCoordinates(6,6));
+        ICMonEvent event1 = new CollectItemEvent(new ICMonEventManager(),player,ball );
+        ICMonEvent event2 = new EndOfTheGameEvent(new ICMonEventManager(),player);
+        event1.onComplete(new StartEventAction(event2));
+        event1.start();
+        new LogAction("CollectItemEvent started !").perform();
+        new RegisterinAreaAction(area,ball).perform();
     }
-
     /**
      * ???
      */
@@ -99,5 +129,20 @@ import ch.epfl.cs107.play.window.Window;
         ICMonArea currentArea = (ICMonArea) setCurrentArea(areas[areaIndex], false);
         player.enterArea(currentArea, currentArea.getPlayerSpawnPosition());
     }
-
+    public class ICMonGameState implements ICMonInteractionVisitor {
+        private ICMonGameState(){}
+        public void acceptInteraction(Interactable interactable , boolean isCellInteraction){
+            for(var event : ICMon.this.currentEvents)
+                interactable.acceptInteraction(event, isCellInteraction);
+        }
+    }
+    public class ICMonEventManager{
+        public ICMonEventManager(){}
+        public void registerEvent(ICMonEvent event){
+            registeredEvents.add(event);
+        }
+        public void unRegisterEvent(ICMonEvent event){
+            unregisteredEvents.add(event);
+        }
+    }
 }

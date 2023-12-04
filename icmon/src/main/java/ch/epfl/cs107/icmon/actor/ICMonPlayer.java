@@ -3,41 +3,47 @@ package ch.epfl.cs107.icmon.actor;/*
  *	Date:        28/11/2023
  */
 
+import ch.epfl.cs107.icmon.ICMon;
 import ch.epfl.cs107.icmon.actor.items.ICBall;
+import ch.epfl.cs107.icmon.actor.npc.ICShopAssistant;
 import ch.epfl.cs107.icmon.area.ICMonBehavior;
 import ch.epfl.cs107.icmon.handler.ICMonInteractionVisitor;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.actor.Interactor;
-import ch.epfl.cs107.play.areagame.actor.MovableAreaEntity;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
-import ch.epfl.cs107.play.engine.actor.Actor;
 import ch.epfl.cs107.play.engine.actor.OrientedAnimation;
-import ch.epfl.cs107.play.engine.actor.Sprite;
-import ch.epfl.cs107.play.engine.actor.TextGraphics;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
-import ch.epfl.cs107.play.math.Vector;
 import ch.epfl.cs107.play.window.Button;
 import ch.epfl.cs107.play.window.Canvas;
 import ch.epfl.cs107.play.window.Keyboard;
+import ch.epfl.cs107.play.engine.actor.Dialog;
 
-import java.awt.*;
 import java.util.Collections;
 import java.util.List;
 
 public class ICMonPlayer extends ICMonActor implements Interactor {
     /** ??? */
-
     private final static int ANIMATION_DURATION = 8;
     private final ICMonPlayerInteractionHandler handler= new ICMonPlayerInteractionHandler();
     /** ??? */
     private OrientedAnimation sprite;
     /** ??? */
-    public ICMonPlayer(Area owner, Orientation orientation, DiscreteCoordinates coordinates, String spriteName) {
+    private String[] animations = {"actors/player","actors/player_water"};
+    /** ??? */
+    private int index=0;
+    /** ??? */
+    private final ICMon.ICMonGameState gameState;
+    private Dialog dialog;
+    private boolean isInDialog;
+
+    /** ??? */
+    public ICMonPlayer(Area owner, Orientation orientation, DiscreteCoordinates coordinates, String spriteName, ICMon.ICMonGameState gameState) {
         super(owner, orientation, coordinates);
         sprite = new OrientedAnimation(spriteName , ANIMATION_DURATION/2, orientation , this);
         resetMotion();
+        this.gameState=gameState;
     }
     /**
      * ???
@@ -46,6 +52,9 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
     @Override
     public void draw(Canvas canvas) {
         sprite.draw(canvas);
+        if (isInDialog){
+            dialog.draw(canvas);
+        }
     }
     /**
      * ???
@@ -54,14 +63,22 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
     public void update(float deltaTime) {
         super.update(deltaTime);
         Keyboard keyboard = getOwnerArea().getKeyboard();
-        moveIfPressed(Orientation.LEFT, keyboard.get(Keyboard.LEFT));
-        moveIfPressed(Orientation.UP, keyboard.get(Keyboard.UP));
-        moveIfPressed(Orientation.RIGHT, keyboard.get(Keyboard.RIGHT));
-        moveIfPressed(Orientation.DOWN, keyboard.get(Keyboard.DOWN));
-        if (isDisplacementOccurs()){
-            sprite.update(deltaTime);
+        if (isInDialog && keyboard.get(Keyboard.SPACE).isPressed()){
+            dialog.update(deltaTime);
+            if (dialog.isCompleted()){
+                isInDialog=false;
+            }
         } else {
-            sprite.reset();
+            //Keyboard keyboard = getOwnerArea().getKeyboard();
+            moveIfPressed(Orientation.LEFT, keyboard.get(Keyboard.LEFT));
+            moveIfPressed(Orientation.UP, keyboard.get(Keyboard.UP));
+            moveIfPressed(Orientation.RIGHT, keyboard.get(Keyboard.RIGHT));
+            moveIfPressed(Orientation.DOWN, keyboard.get(Keyboard.DOWN));
+            if (isDisplacementOccurs()) {
+                sprite.update(deltaTime);
+            } else {
+                sprite.reset();
+            }
         }
     }
     /**
@@ -73,6 +90,7 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
     private void moveIfPressed(Orientation orientation, Button b) {
         if (b.isDown()) {
             if (!isDisplacementOccurs()) {
+                sprite.orientate(orientation);
                 orientate(orientation);
                 move(ANIMATION_DURATION);
             }
@@ -123,11 +141,19 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
      */
     @Override
     public boolean wantsViewInteraction() {
-        Keyboard keyboard = getOwnerArea().getKeyboard();
-        return keyboard.get(Keyboard.L).isDown();
+        if (!isInDialog) {
+            Keyboard keyboard = getOwnerArea().getKeyboard();
+            return keyboard.get(Keyboard.L).isPressed();
+        }else {
+            return false;
+        }
     }
     public void interactWith(Interactable other, boolean isCellInteraction){
-        other.acceptInteraction(handler , isCellInteraction);
+        if (other instanceof ICShopAssistant){
+            gameState.acceptInteraction(other,isCellInteraction);
+        } else {
+            other.acceptInteraction(handler, isCellInteraction);
+        }
     }
     /**
      * ???
@@ -139,23 +165,27 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
         ((ICMonInteractionVisitor) v).interactWith(this , isCellInteraction);
     }
+    public void openDialog(String message){
+        dialog = new Dialog(message);
+        isInDialog= true;
+    }
 
     private class ICMonPlayerInteractionHandler implements ICMonInteractionVisitor {
-        public void interactWith(ICMonBehavior.ICMonCell other, boolean isCellInteraction){
-            if (isCellInteraction){
-                if (other.isWalkable()==ICMonBehavior.AllowedWalkingType.FEET){
-                    sprite =new OrientedAnimation("actors/player", ANIMATION_DURATION/2, getOrientation() ,ICMonPlayer.this );
-                } else if (other.isWalkable()==ICMonBehavior.AllowedWalkingType.SURF){
-                    sprite =new OrientedAnimation("actors/player_water", ANIMATION_DURATION/2, getOrientation() ,ICMonPlayer.this);
+        public void interactWith(ICMonBehavior.ICMonCell other, boolean isCellInteraction) {
+                if (isCellInteraction) {
+                    if (other.walkingType() == ICMonBehavior.AllowedWalkingType.FEET && index!=0){
+                        index=0;
+                        sprite = new OrientedAnimation(animations[index], ANIMATION_DURATION / 2, getOrientation(), ICMonPlayer.this);
+                    } else if (other.walkingType() == ICMonBehavior.AllowedWalkingType.SURF && index !=1) {
+                        index=1;
+                        sprite = new OrientedAnimation(animations[index], ANIMATION_DURATION / 2, getOrientation(), ICMonPlayer.this);
+                    }
                 }
-            }
         }
         public void interactWith(ICBall other, boolean isCellInteraction){
             if (wantsViewInteraction()){
                 other.collect();
             }
         }
-
     }
-
 }

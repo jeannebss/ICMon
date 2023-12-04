@@ -74,7 +74,7 @@ public class Play {
 
                     // Render and update input
                     window.update();
-                    //recorder.update();
+                    //
                     //replayer.update();
 				}
 			}
