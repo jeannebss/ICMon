@@ -26,7 +26,6 @@ public class CollectItemEvent extends ICMonEvent {
     public void update(float deltaTime) {
         if (item.isCollected() && !(isCompleted())){
             complete();
-            new LogAction("CollectItemEvent completed !").perform();
         }
     }
     public void interactWith(ICShopAssistant assistant , boolean isCellInteraction){

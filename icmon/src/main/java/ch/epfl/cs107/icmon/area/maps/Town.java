@@ -6,6 +6,7 @@ package ch.epfl.cs107.icmon.area.maps;/*
 import ch.epfl.cs107.icmon.actor.Door;
 import ch.epfl.cs107.icmon.actor.items.ICBall;
 import ch.epfl.cs107.icmon.actor.npc.ICShopAssistant;
+import ch.epfl.cs107.icmon.actor.pokemon.Bulbizarre;
 import ch.epfl.cs107.icmon.area.ICMonArea;
 import ch.epfl.cs107.icmon.gamelogic.actions.LogAction;
 import ch.epfl.cs107.icmon.gamelogic.events.CollectItemEvent;
@@ -33,6 +34,7 @@ public class Town extends ICMonArea {
         registerActor(new Foreground(this));
         registerActor(new ICShopAssistant(this, Orientation.DOWN,new DiscreteCoordinates(8,8)));
         registerActor(new Door("lab",new DiscreteCoordinates(6,2),this,new DiscreteCoordinates(15,24)));
+        registerActor(new Door("arena",new DiscreteCoordinates(4,2),this,new DiscreteCoordinates(20,16)));
     }
     /**
      * ???

@@ -7,6 +7,7 @@ import ch.epfl.cs107.icmon.actor.Door;
 import ch.epfl.cs107.icmon.actor.ICMonPlayer;
 import ch.epfl.cs107.icmon.actor.items.ICBall;
 import ch.epfl.cs107.icmon.area.ICMonArea;
+import ch.epfl.cs107.icmon.area.maps.Arena;
 import ch.epfl.cs107.icmon.area.maps.Lab;
 import ch.epfl.cs107.icmon.area.maps.Town;
 import ch.epfl.cs107.icmon.gamelogic.actions.*;
@@ -53,6 +54,7 @@ public final class ICMon extends AreaGame {
     private void createAreas() {
         addArea(new Town());
         addArea(new Lab());
+        addArea(new Arena());
     }
 
     /**
@@ -123,10 +125,13 @@ public final class ICMon extends AreaGame {
         ICBall ball = new ICBall(area,new DiscreteCoordinates(6,6));
         ICMonEvent event1 = new CollectItemEvent(new ICMonEventManager(),player,ball );
         ICMonEvent event2 = new EndOfTheGameEvent(new ICMonEventManager(),player);
+        event1.onStart(new LogAction("CollectItemEvent started !"));
+        event1.onComplete(new LogAction("CollectItemEvent completed !"));
+        event1.onStart(new RegisterinAreaAction(area,ball));
+        event2.onStart(new LogAction("EndOfTheGameEvent started !"));
+        event2.onComplete(new LogAction("EndOfTheGameEvent completed"));
         event1.onComplete(new StartEventAction(event2));
         event1.start();
-        new LogAction("CollectItemEvent started !").perform();
-        new RegisterinAreaAction(area,ball).perform();
     }
     /**
      * ???

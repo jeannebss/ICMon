@@ -1,12 +1,68 @@
 package ch.epfl.cs107.icmon.actor.pokemon;
 
+import ch.epfl.cs107.icmon.actor.ICMonActor;
+import ch.epfl.cs107.icmon.handler.ICMonFightableActor;
+import ch.epfl.cs107.icmon.handler.ICMonInteractionVisitor;
+import ch.epfl.cs107.play.areagame.area.Area;
+import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
+import ch.epfl.cs107.play.engine.actor.RPGSprite;
+import ch.epfl.cs107.play.engine.actor.Sprite;
+import ch.epfl.cs107.play.math.DiscreteCoordinates;
+import ch.epfl.cs107.play.math.Orientation;
+import ch.epfl.cs107.play.window.Canvas;
+
+import java.util.Collections;
+import java.util.List;
+
 /**
  * ???
  *
  * @author Hamza REMMAL (hamza.remmal@epfl.ch)
  */
-public abstract class Pokemon {
+public abstract class Pokemon extends ICMonActor implements ICMonFightableActor {
+    private final String name;
+    private int currentHp;
+    private final int maxHp;
+    private final int damagePoints;
+    private final Sprite sprite;
+    private boolean isAlive= true;
 
+    public Pokemon(Area owner, Orientation orientation, DiscreteCoordinates coordinates, String name, int maxHp, int damagePoints){
+        super(owner, orientation,coordinates);
+        this.name=name;
+        this.currentHp=maxHp;
+        this.maxHp=maxHp;
+        this.damagePoints=damagePoints;
+        sprite = new RPGSprite("pokemon/" + name, 1, 1, this);
+    }
+    public void receiveDamage(int damagePoints){
+        if ((currentHp-=damagePoints)>=0){
+            currentHp-=damagePoints;
+        }else{
+            currentHp=0;
+            isAlive=false;}
+    }
+    /**
+     * ???
+     *
+     * @param canvas target, not null
+     */
+    @Override
+    public void draw(Canvas canvas) {
+        sprite.draw(canvas);
+    }
+    public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
+        ((ICMonInteractionVisitor) v).interactWith(this, isCellInteraction);
+    }
+    /**
+     * ???
+     *
+     * @return ???
+     */
+    @Override
+    public List<DiscreteCoordinates> getCurrentCells() {
+        return Collections.singletonList(getCurrentMainCellCoordinates());
+    }
     /**
      * @author Hamza REMMAL (hamza.remmal@epfl.ch)
      */

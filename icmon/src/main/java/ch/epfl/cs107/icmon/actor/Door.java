@@ -49,12 +49,6 @@ public final class Door extends AreaEntity {
     public boolean takeCellSpace() {
         return false;
     }
-    public boolean wantsCellInteraction() {
-        return true;
-    }
-    public boolean wantsViewInteraction() {
-        return false;
-    }
     /**
      * ???
      * @return ???

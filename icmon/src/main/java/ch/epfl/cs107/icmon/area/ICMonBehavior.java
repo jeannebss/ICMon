@@ -4,6 +4,7 @@ package ch.epfl.cs107.icmon.area;/*
  */
 
 import ch.epfl.cs107.icmon.actor.Door;
+import ch.epfl.cs107.icmon.actor.pokemon.Pokemon;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.area.AreaBehavior;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
@@ -89,7 +90,7 @@ public class ICMonBehavior extends AreaBehavior {
 
         @Override
         protected boolean canEnter(Interactable entity) {
-            if (entity instanceof Door) {
+            if (entity instanceof Door || entity instanceof Pokemon) {
                 return true;
             } else {
                 boolean result = entity.takeCellSpace() && (type.walkingType != AllowedWalkingType.NONE) && !taken;
