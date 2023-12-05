@@ -3,14 +3,19 @@ package ch.epfl.cs107.icmon;/*
  *	Date:        28/11/2023
  */
 
+import ch.epfl.cs107.icmon.actor.Door;
 import ch.epfl.cs107.icmon.actor.ICMonPlayer;
 import ch.epfl.cs107.icmon.actor.items.ICBall;
 import ch.epfl.cs107.icmon.area.ICMonArea;
+import ch.epfl.cs107.icmon.area.maps.Lab;
 import ch.epfl.cs107.icmon.area.maps.Town;
 import ch.epfl.cs107.icmon.gamelogic.actions.*;
 import ch.epfl.cs107.icmon.gamelogic.events.CollectItemEvent;
 import ch.epfl.cs107.icmon.gamelogic.events.EndOfTheGameEvent;
 import ch.epfl.cs107.icmon.gamelogic.events.ICMonEvent;
+import ch.epfl.cs107.icmon.gamelogic.mailbox.ICMonMailBox;
+import ch.epfl.cs107.icmon.gamelogic.mailbox.GamePlayMessage;
+import ch.epfl.cs107.icmon.gamelogic.mailbox.PassDoorMessage;
 import ch.epfl.cs107.icmon.handler.ICMonInteractionVisitor;
 import ch.epfl.cs107.play.areagame.AreaGame;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
@@ -29,7 +34,7 @@ public final class ICMon extends AreaGame {
     /** ??? */
     public final static float CAMERA_SCALE_FACTOR = 13.f;
     /** ??? */
-    private final String[] areas = {"town"};
+    private final String[] areas = {"town", "lab"};
     /** ??? */
     private ICMonPlayer player;
     /** ??? */
@@ -39,13 +44,15 @@ public final class ICMon extends AreaGame {
     private List<ICMonEvent> registeredEvents= new ArrayList<>();;
     private List<ICMonEvent> unregisteredEvents= new ArrayList<>();;
     /** ??? */
-    private ICMonGameState gameState = new ICMonGameState();
-    private ICMonEventManager eventManager = new ICMonEventManager();
+    private final ICMonGameState gameState = new ICMonGameState();
+    //private final ICMonEventManager eventManager = new ICMonEventManager();
+    private final ICMonMailBox mailBox = new ICMonMailBox();
     /**
      * ???
      */
     private void createAreas() {
         addArea(new Town());
+        addArea(new Lab());
     }
 
     /**
@@ -83,6 +90,8 @@ public final class ICMon extends AreaGame {
         for (ICMonEvent event : currentEvents){
             event.update(deltaTime);
         }
+        mailBox.process();
+        mailBox.clear();
     }
 
     /**
@@ -90,7 +99,6 @@ public final class ICMon extends AreaGame {
      */
     @Override
     public void end() {
-
     }
 
     /**
@@ -134,6 +142,15 @@ public final class ICMon extends AreaGame {
         public void acceptInteraction(Interactable interactable , boolean isCellInteraction){
             for(var event : ICMon.this.currentEvents)
                 interactable.acceptInteraction(event, isCellInteraction);
+        }
+        public void send(GamePlayMessage message){
+            mailBox.postMessage(message);
+            //if (message instanceof PassDoorMessage){switchArea();}
+        }
+        public void passDoor(Door door){
+            player.leaveArea();
+            ICMonArea currentArea = (ICMonArea) setCurrentArea(door.getDestinationArea(), false);
+            player.enterArea(currentArea, door.getArrivalCoordinates());
         }
     }
     public class ICMonEventManager{

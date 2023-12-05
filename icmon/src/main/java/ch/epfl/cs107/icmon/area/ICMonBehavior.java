@@ -3,6 +3,7 @@ package ch.epfl.cs107.icmon.area;/*
  *	Date:        28/11/2023
  */
 
+import ch.epfl.cs107.icmon.actor.Door;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.area.AreaBehavior;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
@@ -88,9 +89,13 @@ public class ICMonBehavior extends AreaBehavior {
 
         @Override
         protected boolean canEnter(Interactable entity) {
-            boolean result =  entity.takeCellSpace() && !(type.walkingType==AllowedWalkingType.NONE) && !taken ;
-            taken=true;
-            return result;
+            if (entity instanceof Door) {
+                return true;
+            } else {
+                boolean result = entity.takeCellSpace() && (type.walkingType != AllowedWalkingType.NONE) && !taken;
+                taken = true;
+                return result;
+            }
         }
 
         @Override
