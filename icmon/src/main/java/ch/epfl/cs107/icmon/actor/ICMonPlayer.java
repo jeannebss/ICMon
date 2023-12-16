@@ -6,10 +6,19 @@ package ch.epfl.cs107.icmon.actor;/*
 import ch.epfl.cs107.icmon.ICMon;
 import ch.epfl.cs107.icmon.actor.items.ICBall;
 import ch.epfl.cs107.icmon.actor.npc.ICShopAssistant;
+import ch.epfl.cs107.icmon.actor.pokemon.Bulbizarre;
+import ch.epfl.cs107.icmon.actor.pokemon.Latios;
+import ch.epfl.cs107.icmon.actor.pokemon.Nidoqueen;
+import ch.epfl.cs107.icmon.actor.pokemon.Pokemon;
 import ch.epfl.cs107.icmon.area.ICMonBehavior;
+import ch.epfl.cs107.icmon.gamelogic.actions.LeaveAreaAction;
+import ch.epfl.cs107.icmon.gamelogic.events.PokemonFightEvent;
+import ch.epfl.cs107.icmon.gamelogic.fights.ICMonFight;
 import ch.epfl.cs107.icmon.gamelogic.mailbox.GamePlayMessage;
 import ch.epfl.cs107.icmon.gamelogic.mailbox.ICMonMailBox;
 import ch.epfl.cs107.icmon.gamelogic.mailbox.PassDoorMessage;
+import ch.epfl.cs107.icmon.gamelogic.mailbox.SuspendWithEvent;
+import ch.epfl.cs107.icmon.handler.ICMonFightableActor;
 import ch.epfl.cs107.icmon.handler.ICMonInteractionVisitor;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.actor.Interactor;
@@ -17,6 +26,7 @@ import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
 import ch.epfl.cs107.play.engine.Game;
 import ch.epfl.cs107.play.engine.actor.OrientedAnimation;
+import ch.epfl.cs107.play.engine.actor.Sprite;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.window.Button;
@@ -24,6 +34,7 @@ import ch.epfl.cs107.play.window.Canvas;
 import ch.epfl.cs107.play.window.Keyboard;
 import ch.epfl.cs107.play.engine.actor.Dialog;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -40,7 +51,7 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
     /**
      * ???
      */
-    private String[] animations = {"actors/player", "actors/player_water"};
+    private OrientedAnimation[] orientations = {new OrientedAnimation("actors/player",ANIMATION_DURATION/2,Orientation.DOWN,this),new OrientedAnimation("actors/player_water",ANIMATION_DURATION/2,Orientation.DOWN,this)};
     /**
      * ???
      */
@@ -51,15 +62,25 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
     private final ICMon.ICMonGameState gameState;
     private Dialog dialog;
     private boolean isInDialog;
+    private ICMon.ICMonEventManager manager;
+    private ICMonFight pauseMenu;
+    private List<Pokemon> pokemons;
+
+
 
     /**
      * ???
      */
-    public ICMonPlayer(Area owner, Orientation orientation, DiscreteCoordinates coordinates, String spriteName, ICMon.ICMonGameState gameState) {
+    public ICMonPlayer(Area owner, Orientation orientation, DiscreteCoordinates coordinates, String spriteName, ICMon.ICMonGameState gameState, ICMon.ICMonEventManager manager) {
         super(owner, orientation, coordinates);
         sprite = new OrientedAnimation(spriteName, ANIMATION_DURATION / 2, orientation, this);
         resetMotion();
         this.gameState = gameState;
+        this.manager= manager;
+        pokemons= new ArrayList<>();
+        pokemons.add(new Bulbizarre(owner,orientation,coordinates));
+        pokemons.add(new Latios(owner,orientation,coordinates));
+        pokemons.add(new Nidoqueen(owner,orientation,coordinates));
     }
 
     /**
@@ -179,13 +200,16 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
             return false;
         }
     }
+    private void fight(ICMonFightableActor actor){
+        PokemonFightEvent event = new PokemonFightEvent(manager,this,pauseMenu);
+        manager.registerEvent(event);
+        gameState.send(new SuspendWithEvent(gameState,event));
+        event.onComplete(new LeaveAreaAction(actor));
 
+    }
     public void interactWith(Interactable other, boolean isCellInteraction) {
-        if (other instanceof ICShopAssistant) {
-            gameState.acceptInteraction(other, isCellInteraction);
-        } else {
-            other.acceptInteraction(handler, isCellInteraction);
-        }
+        other.acceptInteraction(handler, isCellInteraction);
+
     }
 
     /**
@@ -208,12 +232,12 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
     private class ICMonPlayerInteractionHandler implements ICMonInteractionVisitor {
         public void interactWith(ICMonBehavior.ICMonCell other, boolean isCellInteraction) {
             if (isCellInteraction) {
-                if (other.walkingType() == ICMonBehavior.AllowedWalkingType.FEET && index != 0) {
-                    index = 0;
-                    sprite = new OrientedAnimation(animations[index], ANIMATION_DURATION / 2, getOrientation(), ICMonPlayer.this);
-                } else if (other.walkingType() == ICMonBehavior.AllowedWalkingType.SURF && index != 1) {
-                    index = 1;
-                    sprite = new OrientedAnimation(animations[index], ANIMATION_DURATION / 2, getOrientation(), ICMonPlayer.this);
+                if (other.walkingType() == ICMonBehavior.AllowedWalkingType.FEET) {
+                    orientations[0].orientate(getOrientation());
+                    sprite =orientations[0];
+                } else if (other.walkingType() == ICMonBehavior.AllowedWalkingType.SURF) {
+                    orientations[1].orientate(getOrientation());
+                    sprite = orientations[1];
                 }
             }
         }
@@ -221,6 +245,16 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
         public void interactWith(ICBall other, boolean isCellInteraction) {
             if (wantsViewInteraction()) {
                 other.collect();
+            }
+        }
+        public void interactWith(Pokemon other, boolean isCellInteraction){
+            pauseMenu = new ICMonFight(pokemons.get(0),other);
+            fight(other);
+        }
+
+        public void interactWith(ICShopAssistant other, boolean isCellInteraction) {
+            if (wantsViewInteraction()) {
+                gameState.acceptInteraction(other, isCellInteraction);
             }
         }
         public void interactWith(Door door, boolean isCellInteraction) {

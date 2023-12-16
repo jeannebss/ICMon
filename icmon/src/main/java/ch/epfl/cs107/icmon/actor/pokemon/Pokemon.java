@@ -1,10 +1,13 @@
 package ch.epfl.cs107.icmon.actor.pokemon;
 
+import ch.epfl.cs107.icmon.ICMon;
 import ch.epfl.cs107.icmon.actor.ICMonActor;
+import ch.epfl.cs107.icmon.gamelogic.events.PokemonFightEvent;
 import ch.epfl.cs107.icmon.handler.ICMonFightableActor;
 import ch.epfl.cs107.icmon.handler.ICMonInteractionVisitor;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
+import ch.epfl.cs107.play.engine.actor.Entity;
 import ch.epfl.cs107.play.engine.actor.RPGSprite;
 import ch.epfl.cs107.play.engine.actor.Sprite;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
@@ -34,6 +37,7 @@ public abstract class Pokemon extends ICMonActor implements ICMonFightableActor 
         this.maxHp=maxHp;
         this.damagePoints=damagePoints;
         sprite = new RPGSprite("pokemon/" + name, 1, 1, this);
+        //this.manager=manager;
     }
     public void receiveDamage(int damagePoints){
         if ((currentHp-=damagePoints)>=0){
@@ -52,7 +56,7 @@ public abstract class Pokemon extends ICMonActor implements ICMonFightableActor 
         sprite.draw(canvas);
     }
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
-        ((ICMonInteractionVisitor) v).interactWith(this, isCellInteraction);
+        ((ICMonInteractionVisitor) v).interactWith(this , isCellInteraction);
     }
     /**
      * ???
@@ -63,27 +67,30 @@ public abstract class Pokemon extends ICMonActor implements ICMonFightableActor 
     public List<DiscreteCoordinates> getCurrentCells() {
         return Collections.singletonList(getCurrentMainCellCoordinates());
     }
-    /**
-     * @author Hamza REMMAL (hamza.remmal@epfl.ch)
-     */
+    public PokemonProperties properties(){
+        return new PokemonProperties();
+    }
+
+        /**
+         * @author Hamza REMMAL (hamza.remmal@epfl.ch)
+         */
     public final class PokemonProperties {
 
         public String name(){
-            return null;
+            return name;
         }
 
         public float hp(){
-            return 0f;
+            return currentHp;
         }
 
         public float maxHp(){
-            return 0f;
+            return maxHp;
         }
 
         public int damage(){
-            return 0;
+            return damagePoints;
         }
-
     }
 
 }

@@ -14,9 +14,11 @@ import ch.epfl.cs107.icmon.gamelogic.actions.*;
 import ch.epfl.cs107.icmon.gamelogic.events.CollectItemEvent;
 import ch.epfl.cs107.icmon.gamelogic.events.EndOfTheGameEvent;
 import ch.epfl.cs107.icmon.gamelogic.events.ICMonEvent;
+import ch.epfl.cs107.icmon.gamelogic.events.PokemonFightEvent;
 import ch.epfl.cs107.icmon.gamelogic.mailbox.ICMonMailBox;
 import ch.epfl.cs107.icmon.gamelogic.mailbox.GamePlayMessage;
 import ch.epfl.cs107.icmon.gamelogic.mailbox.PassDoorMessage;
+import ch.epfl.cs107.icmon.gamelogic.mailbox.SuspendWithEvent;
 import ch.epfl.cs107.icmon.handler.ICMonInteractionVisitor;
 import ch.epfl.cs107.play.areagame.AreaGame;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
@@ -45,9 +47,10 @@ public final class ICMon extends AreaGame {
     private List<ICMonEvent> registeredEvents= new ArrayList<>();;
     private List<ICMonEvent> unregisteredEvents= new ArrayList<>();;
     /** ??? */
-    private final ICMonGameState gameState = new ICMonGameState();
+    private ICMonGameState gameState;
     //private final ICMonEventManager eventManager = new ICMonEventManager();
-    private final ICMonMailBox mailBox = new ICMonMailBox();
+    private ICMonMailBox mailBox = new ICMonMailBox();
+    private ICMonEventManager manager = new ICMonEventManager();
     /**
      * ???
      */
@@ -69,6 +72,16 @@ public final class ICMon extends AreaGame {
             createAreas();
             areaIndex = 0;
             initArea(areas[areaIndex]);
+            ICBall ball = new ICBall(getCurrentArea(),new DiscreteCoordinates(6,6));
+            ICMonEvent event1 = new CollectItemEvent(new ICMonEventManager(),player,ball );
+            ICMonEvent event2 = new EndOfTheGameEvent(new ICMonEventManager(),player);
+            event1.onStart(new LogAction("CollectItemEvent started !"));
+            event1.onComplete(new LogAction("CollectItemEvent completed !"));
+            event1.onStart(new RegisterinAreaAction(getCurrentArea(),ball));
+            event2.onStart(new LogAction("EndOfTheGameEvent started !"));
+            event2.onComplete(new LogAction("EndOfTheGameEvent completed"));
+            event1.onComplete(new StartEventAction(event2));
+            event1.start();
             return true;
         }
         return false;
@@ -87,7 +100,7 @@ public final class ICMon extends AreaGame {
         unregisteredEvents.clear();
         Keyboard keyboard = getCurrentArea().getKeyboard() ;
         if (keyboard.get(Keyboard.R).isPressed()){
-            this.initArea(areas[areaIndex]);
+            this.begin(getWindow(),getFileSystem());
         }
         for (ICMonEvent event : currentEvents){
             event.update(deltaTime);
@@ -117,21 +130,12 @@ public final class ICMon extends AreaGame {
      * @param areaKey ???
      */
     private void initArea(String areaKey) {
+        gameState = new ICMonGameState();
         ICMonArea area = (ICMonArea) setCurrentArea(areaKey, true);
         DiscreteCoordinates coords = area.getPlayerSpawnPosition();
-        player = new ICMonPlayer(area, Orientation.DOWN, coords, "actors/player", gameState);
+        player = new ICMonPlayer(area, Orientation.DOWN, coords, "actors/player", gameState, manager);
         player.enterArea(area, coords);
         player.centerCamera();
-        ICBall ball = new ICBall(area,new DiscreteCoordinates(6,6));
-        ICMonEvent event1 = new CollectItemEvent(new ICMonEventManager(),player,ball );
-        ICMonEvent event2 = new EndOfTheGameEvent(new ICMonEventManager(),player);
-        event1.onStart(new LogAction("CollectItemEvent started !"));
-        event1.onComplete(new LogAction("CollectItemEvent completed !"));
-        event1.onStart(new RegisterinAreaAction(area,ball));
-        event2.onStart(new LogAction("EndOfTheGameEvent started !"));
-        event2.onComplete(new LogAction("EndOfTheGameEvent completed"));
-        event1.onComplete(new StartEventAction(event2));
-        event1.start();
     }
     /**
      * ???
@@ -156,6 +160,26 @@ public final class ICMon extends AreaGame {
             player.leaveArea();
             ICMonArea currentArea = (ICMonArea) setCurrentArea(door.getDestinationArea(), false);
             player.enterArea(currentArea, door.getArrivalCoordinates());
+        }
+        public void requestThePause(){
+            requestPause();
+        }
+        public void requestTheResume(){
+            requestResume();
+        }
+        public void setThePauseMenu(ICMonEvent event){
+            PokemonFightEvent pokemonEvent = (PokemonFightEvent) event;
+            setPauseMenu(pokemonEvent.getPauseMenu());
+        }
+        public void suspendOtherEvents(){
+            for (ICMonEvent event : currentEvents){
+                new SuspendEventAction(event).perform();
+            }
+        }
+        public void resumeOtherEvents(){
+            for (ICMonEvent event : currentEvents){
+                new ResumeEventAction(event).perform();
+            }
         }
     }
     public class ICMonEventManager{
