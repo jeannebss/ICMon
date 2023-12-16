@@ -5,6 +5,7 @@ package ch.epfl.cs107.icmon.gamelogic.mailbox;/*
 
 import ch.epfl.cs107.icmon.ICMon;
 import ch.epfl.cs107.icmon.actor.Door;
+import ch.epfl.cs107.icmon.gamelogic.actions.LogAction;
 import ch.epfl.cs107.icmon.gamelogic.actions.RequestPauseAction;
 import ch.epfl.cs107.icmon.gamelogic.actions.RequestResumeAction;
 import ch.epfl.cs107.icmon.gamelogic.actions.SetPauseMenuAction;
@@ -21,6 +22,7 @@ public class SuspendWithEvent extends GamePlayMessage {
     public SuspendWithEvent(ICMon.ICMonGameState gameState, ICMonEvent event){
         this.event=event;
         this.gameState=gameState;
+        //this.event.onStart(new LogAction("suspension des événements en cours à cause d’un événement combat"));
         this.event.onStart(new SetPauseMenuAction(event,gameState));
         this.event.onStart(new RequestPauseAction(gameState));
         this.event.onComplete(new RequestResumeAction(gameState));

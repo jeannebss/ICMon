@@ -13,4 +13,5 @@ public interface ICMonFightAction {
 
     boolean doAction(Pokemon target);
 
+
 }

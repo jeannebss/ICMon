@@ -81,6 +81,6 @@ public final class Door extends AreaEntity {
         return destinationArea;
     }
     public DiscreteCoordinates getArrivalCoordinates(){
-        return arrivalCoordinates;
+        return new DiscreteCoordinates(arrivalCoordinates.x,arrivalCoordinates.y);
     }
 }
