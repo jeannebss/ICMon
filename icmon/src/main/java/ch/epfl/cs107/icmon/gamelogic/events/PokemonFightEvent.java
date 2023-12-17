@@ -17,13 +17,14 @@ public class PokemonFightEvent extends ICMonEvent{
     private final ICMon.ICMonEventManager game;
     public PokemonFightEvent(ICMon.ICMonEventManager game, ICMonPlayer player, ICMonFight pauseMenu){
         super(game,player);
-        this.game=game;
         this.pauseMenu=pauseMenu;
+        this.game=game;
     }
     @Override
     public void update(float deltaTime) {
         if (!isCompleted() && !pauseMenu.isRunning()){
             complete();
+            game.unRegisterEvent(this);
         }
     }
     public ICMonFight getPauseMenu(){

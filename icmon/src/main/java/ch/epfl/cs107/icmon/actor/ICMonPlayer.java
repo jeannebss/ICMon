@@ -109,7 +109,7 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
             if (dialog.isCompleted()) {
                 isInDialog = false;
             }
-        } else {
+        } if (!isInDialog) {
             //Keyboard keyboard = getOwnerArea().getKeyboard();
             moveIfPressed(Orientation.LEFT, keyboard.get(Keyboard.LEFT));
             moveIfPressed(Orientation.UP, keyboard.get(Keyboard.UP));

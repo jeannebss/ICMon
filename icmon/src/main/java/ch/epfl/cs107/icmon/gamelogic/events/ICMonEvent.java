@@ -32,6 +32,16 @@ public abstract class ICMonEvent implements Updatable, ICMonInteractionVisitor {
         onSuspension(new UnRegisterEventAction(game, this));
         onResume(new RegisterEventAction(game,this));
     }
+    public ICMonEvent(ICMonEvent event){
+        this.player=event.player;
+        this.hasStarted = event.hasStarted;
+        this.isCompleted = event.isCompleted;
+        this.isSuspended = event.isSuspended;
+        this.onStartActions = event.onStartActions;
+        this.onCompleteActions =event.onCompleteActions;
+        this.onSuspensionActions = event.onSuspensionActions;
+        this.onResumeActions = event.onResumeActions;
+    }
 
     public final void start(){
         if (!hasStarted){

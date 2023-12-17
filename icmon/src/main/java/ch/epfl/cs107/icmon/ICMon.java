@@ -103,8 +103,7 @@ public final class ICMon extends AreaGame {
             this.begin(getWindow(),getFileSystem());
         }
         for (ICMonEvent event : currentEvents){
-            event.update(deltaTime);
-        }
+            event.update(deltaTime);}
         mailBox.process();
         mailBox.clear();
     }

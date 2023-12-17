@@ -4,18 +4,27 @@ package ch.epfl.cs107.icmon.gamelogic.fights;/*
  */
 
 import ch.epfl.cs107.icmon.actor.pokemon.Pokemon;
+import ch.epfl.cs107.icmon.actor.pokemon.actions.AttackAction;
+import ch.epfl.cs107.icmon.graphics.ICMonFightActionSelectionGraphics;
 import ch.epfl.cs107.icmon.graphics.ICMonFightArenaGraphics;
 import ch.epfl.cs107.icmon.graphics.ICMonFightInteractionGraphics;
 import ch.epfl.cs107.icmon.graphics.ICMonFightTextGraphics;
 import ch.epfl.cs107.play.engine.PauseMenu;
 import ch.epfl.cs107.play.window.Canvas;
 import ch.epfl.cs107.play.window.Keyboard;
+import com.sun.security.jgss.GSSUtil;
+
+import java.util.Objects;
 
 public class ICMonFight extends PauseMenu {
     private Pokemon player;
     private Pokemon opponent;
     private ICMonFightArenaGraphics arena;
     private State currentState;
+    private ICMonFightAction currentActionPlayer;
+    private ICMonFightAction currentActionOpponent;
+    private ICMonFightActionSelectionGraphics fightActionSelection;
+    private boolean end=false;
 
     private float counter = 5f;
     public void drawMenu(Canvas canva){
@@ -25,7 +34,6 @@ public class ICMonFight extends PauseMenu {
         this.player=player;
         this.opponent=opponent;
         arena =new ICMonFightArenaGraphics(CAMERA_SCALE_FACTOR , player.properties(), opponent.properties());
-        arena.setInteractionGraphics(new ICMonFightTextGraphics(CAMERA_SCALE_FACTOR , "hello world"));
         currentState = State.introduction;
     }
     public void update(float deltaTime){
@@ -35,24 +43,56 @@ public class ICMonFight extends PauseMenu {
                 arena.setInteractionGraphics(new ICMonFightTextGraphics(CAMERA_SCALE_FACTOR , "Welcome to the fight"));
                 Keyboard keyboard = getKeyboard();
                 if (keyboard.get(Keyboard.SPACE).isPressed()){
-                    currentState = State.timeCounterManagement;
+                    currentState = State.actionSelection;
                     }
             }
-            case timeCounterManagement -> {
-                counter = Math.max(0, counter - deltaTime);
-                //counter -= deltaTime;
-                arena.setInteractionGraphics(new ICMonFightTextGraphics(deltaTime,""));
-                System.out.println(counter);
-                if (counter==0){
+            case actionSelection -> {
+                if (fightActionSelection==null) {
+                    fightActionSelection = new ICMonFightActionSelectionGraphics(CAMERA_SCALE_FACTOR, getKeyboard(), player.listActions());
+                    arena.setInteractionGraphics(fightActionSelection);
+                }
+                fightActionSelection.update(deltaTime);
+                if (fightActionSelection.choice()!=null) {
+                    currentActionPlayer= fightActionSelection.choice();
+                    fightActionSelection=null;
+                    currentState = State.executionOfTheSelectedAction;
+                }
+            }
+            case executionOfTheSelectedAction -> {
+                currentActionPlayer.doAction(opponent,player);
+                if (!currentActionPlayer.doAction(opponent)){
                     currentState=State.conclusion;
+                } else {
+                    currentState= State.actionOfTheOpponent;
+                }
+            }
+            case actionOfTheOpponent -> {
+                for (ICMonFightAction action : opponent.listActions()){
+                    if (Objects.equals(action.name(), "Attack")) {
+                        currentActionOpponent = action;
+                        currentActionOpponent.doAction(player,opponent);
+                        if (!currentActionOpponent.doAction(player)) {
+                            currentState = State.conclusion;
+                        } else {
+                            currentState = State.actionSelection;
+                        }
+                    }
+
                 }
             }
             case conclusion -> {
-                arena.setInteractionGraphics(new ICMonFightTextGraphics(CAMERA_SCALE_FACTOR , "Good fight!"));
+                if (opponent.properties().hp()==0){
+                    arena.setInteractionGraphics(new ICMonFightTextGraphics(CAMERA_SCALE_FACTOR , "The player has won the fight"));
+                } else if (!currentActionPlayer.doAction(opponent)) {
+                    arena.setInteractionGraphics(new ICMonFightTextGraphics(CAMERA_SCALE_FACTOR , "The player decided not to continue the fight"));
+                } else if (player.properties().hp()==0){
+                    arena.setInteractionGraphics(new ICMonFightTextGraphics(CAMERA_SCALE_FACTOR , "The opponent has won the fight"));
+                } else if (!currentActionOpponent.doAction(player)){
+                    arena.setInteractionGraphics(new ICMonFightTextGraphics(CAMERA_SCALE_FACTOR , "The opponent decided not to continue the fight"));
+                }
                 Keyboard keyboard = getKeyboard();
                 if (keyboard.get(Keyboard.SPACE).isPressed()){
-                    end();
-                    currentState=State.introduction;
+                    end= true;
                 }
             }
 
@@ -60,9 +100,9 @@ public class ICMonFight extends PauseMenu {
         }
     }
     public boolean isRunning(){
-        return counter>0 || currentState==State.conclusion;
+        return (counter>0 || currentState==State.conclusion) && !end;
     }
     private enum State{
-        introduction , conclusion, timeCounterManagement
+        introduction , actionSelection, executionOfTheSelectedAction, actionOfTheOpponent, conclusion
     }
 }

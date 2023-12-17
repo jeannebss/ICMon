@@ -3,12 +3,14 @@ package ch.epfl.cs107.icmon.actor.pokemon;/*
  *	Date:        05/12/2023
  */
 
+import ch.epfl.cs107.icmon.actor.pokemon.actions.AttackAction;
+import ch.epfl.cs107.icmon.actor.pokemon.actions.RunAwayAction;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 
 public class Bulbizarre extends Pokemon{
     public Bulbizarre(Area owner, Orientation orientation, DiscreteCoordinates coordinates){
-        super(owner,orientation,coordinates,"bulbizarre",10,1);
+        super(owner,orientation,coordinates,"bulbizarre",10,1, new RunAwayAction(), new AttackAction());
     }
 }

@@ -3,6 +3,7 @@ package ch.epfl.cs107.icmon.actor.pokemon;
 import ch.epfl.cs107.icmon.ICMon;
 import ch.epfl.cs107.icmon.actor.ICMonActor;
 import ch.epfl.cs107.icmon.gamelogic.events.PokemonFightEvent;
+import ch.epfl.cs107.icmon.gamelogic.fights.ICMonFightAction;
 import ch.epfl.cs107.icmon.handler.ICMonFightableActor;
 import ch.epfl.cs107.icmon.handler.ICMonInteractionVisitor;
 import ch.epfl.cs107.play.areagame.area.Area;
@@ -14,6 +15,8 @@ import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.window.Canvas;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -29,15 +32,22 @@ public abstract class Pokemon extends ICMonActor implements ICMonFightableActor 
     private final int damagePoints;
     private final Sprite sprite;
     private boolean isAlive= true;
+    private List<ICMonFightAction> actions;
 
-    public Pokemon(Area owner, Orientation orientation, DiscreteCoordinates coordinates, String name, int maxHp, int damagePoints){
+    public Pokemon(Area owner, Orientation orientation, DiscreteCoordinates coordinates, String name, int maxHp, int damagePoints, ICMonFightAction ... fightActions){
         super(owner, orientation,coordinates);
         this.name=name;
         this.currentHp=maxHp;
         this.maxHp=maxHp;
         this.damagePoints=damagePoints;
         sprite = new RPGSprite("pokemon/" + name, 1, 1, this);
-        //this.manager=manager;
+        actions = Arrays.asList(fightActions);
+    }
+    public List<ICMonFightAction> listActions(){
+        return new ArrayList<>(actions);
+    }
+    public boolean isAlive(){
+        return isAlive;
     }
     public void receiveDamage(int damagePoints){
         if ((currentHp-=damagePoints)>=0){
