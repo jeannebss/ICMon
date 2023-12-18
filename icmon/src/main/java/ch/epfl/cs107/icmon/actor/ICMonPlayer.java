@@ -5,7 +5,9 @@ package ch.epfl.cs107.icmon.actor;/*
 
 import ch.epfl.cs107.icmon.ICMon;
 import ch.epfl.cs107.icmon.actor.items.ICBall;
+import ch.epfl.cs107.icmon.actor.npc.Garry;
 import ch.epfl.cs107.icmon.actor.npc.ICShopAssistant;
+import ch.epfl.cs107.icmon.actor.npc.ProfOak;
 import ch.epfl.cs107.icmon.actor.pokemon.Bulbizarre;
 import ch.epfl.cs107.icmon.actor.pokemon.Latios;
 import ch.epfl.cs107.icmon.actor.pokemon.Nidoqueen;
@@ -68,6 +70,7 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
     private ICMonFight pauseMenu;
     private PokemonSelectionMenu selectionMenu;
     private List<Pokemon> pokemons;
+    private List<Pokemon> pokemonsForTheArena;
 
 
     /**
@@ -80,13 +83,18 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
         this.gameState = gameState;
         this.manager= manager;
         pokemons= new ArrayList<>();
-        pokemons.add(new Bulbizarre(owner,orientation,coordinates));
-        pokemons.add(new Latios(owner,orientation,coordinates));
-        pokemons.add(new Nidoqueen(owner,orientation,coordinates));
-        selectionMenu=new PokemonSelectionMenu(getPokemons());
+        pokemonsForTheArena=new ArrayList<>();
+        pokemonsForTheArena.add(new Bulbizarre(owner,orientation,coordinates));
+        pokemonsForTheArena.add(new Latios(owner,orientation,coordinates,false));
+        pokemonsForTheArena.add(new Nidoqueen(owner,orientation,coordinates,false));
+        selectionMenu=new PokemonSelectionMenu(getPokemonsForTheArena());
     }
     public List<Pokemon> getPokemons(){
         return new ArrayList<>(pokemons);
+    }
+    public List<Pokemon> getPokemonsForTheArena(){ return new ArrayList<>(pokemonsForTheArena);}
+    public void addPokemon(Pokemon pokemon){
+        pokemons.add(pokemon);
     }
     /**
      * ???
@@ -127,6 +135,9 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
             }
         }
     }
+    public boolean isInDialog(){
+        return isInDialog;
+    }
 
     /**
      * Orientate and Move this player in the given orientation if the given button is down
@@ -137,6 +148,9 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
     private void moveIfPressed(Orientation orientation, Button b) {
         if (b.isDown()) {
             if (!isDisplacementOccurs()) {
+                for (Pokemon pokemon : pokemons){
+                    pokemon.changePosition(new DiscreteCoordinates(getCurrentMainCellCoordinates().x, getCurrentMainCellCoordinates().y -2));
+                }
                 sprite.orientate(orientation);
                 orientate(orientation);
                 move(ANIMATION_DURATION);
@@ -205,10 +219,17 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
             return false;
         }
     }
+    //methode avec selections
     private void fight(ICMonFightableActor actor){
         PokemonSelectionEvent event = new PokemonSelectionEvent(this, manager,gameState, selectionMenu, actor);
-        manager.registerEvent(event);
+        //manager.registerEvent(event);
         event.start();
+    }
+    public void fightGarry(Garry garry) {
+        pauseMenu = new ICMonFight(pokemons.get(0), garry.getPokemon());
+        PokemonFightEvent event = new PokemonFightEvent(this,manager,gameState,pauseMenu,garry.getPokemon(),garry);
+        event.start();
+
     }
     public void interactWith(Interactable other, boolean isCellInteraction) {
         other.acceptInteraction(handler, isCellInteraction);
@@ -250,7 +271,7 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
             }
         }
         public void interactWith(Pokemon other, boolean isCellInteraction){
-            fight(other);
+                fight(other);
             //pauseMenu = new ICMonFight(gameState.getCurrentChoice(),other);
         }
 
@@ -263,6 +284,17 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
             if (isCellInteraction) {
                 PassDoorMessage message = new PassDoorMessage(gameState, door);
                 gameState.send(message);
+            }
+        }
+        @Override
+        public void interactWith(ProfOak other, boolean isCellInteraction) {
+            if (wantsViewInteraction()) {
+                gameState.acceptInteraction(other, isCellInteraction);
+            }
+        }
+        public void interactWith(Garry other, boolean isCellInteraction){
+            if (wantsViewInteraction()) {
+                gameState.acceptInteraction(other, isCellInteraction);
             }
         }
     }

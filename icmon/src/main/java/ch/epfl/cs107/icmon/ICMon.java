@@ -8,9 +8,7 @@ import ch.epfl.cs107.icmon.actor.ICMonPlayer;
 import ch.epfl.cs107.icmon.actor.items.ICBall;
 import ch.epfl.cs107.icmon.actor.pokemon.Pokemon;
 import ch.epfl.cs107.icmon.area.ICMonArea;
-import ch.epfl.cs107.icmon.area.maps.Arena;
-import ch.epfl.cs107.icmon.area.maps.Lab;
-import ch.epfl.cs107.icmon.area.maps.Town;
+import ch.epfl.cs107.icmon.area.maps.*;
 import ch.epfl.cs107.icmon.gamelogic.actions.*;
 import ch.epfl.cs107.icmon.gamelogic.events.*;
 import ch.epfl.cs107.icmon.gamelogic.mailbox.ICMonMailBox;
@@ -20,7 +18,9 @@ import ch.epfl.cs107.icmon.gamelogic.mailbox.SuspendWithEvent;
 import ch.epfl.cs107.icmon.handler.ICMonInteractionVisitor;
 import ch.epfl.cs107.play.areagame.AreaGame;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
+import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.engine.actor.Actor;
+import ch.epfl.cs107.play.engine.actor.Dialog;
 import ch.epfl.cs107.play.io.FileSystem;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
@@ -35,7 +35,7 @@ public final class ICMon extends AreaGame {
     /** ??? */
     public final static float CAMERA_SCALE_FACTOR = 13.f;
     /** ??? */
-    private final String[] areas = {"town", "lab"};
+    private final String[] areas = {"house", "town", "lab","arena"};
     /** ??? */
     private ICMonPlayer player;
     /** ??? */
@@ -52,10 +52,23 @@ public final class ICMon extends AreaGame {
     /**
      * ???
      */
-    private void createAreas() {
-        addArea(new Town());
-        addArea(new Lab());
-        addArea(new Arena());
+    private void createAreasAndEvents() {
+        Town town = new Town();
+        Lab lab = new Lab();
+        Arena arena = new Arena();
+        House house = new House();
+        Shop shop = new Shop();
+
+        addArea(town);
+        addArea(lab);
+        addArea(arena);
+        addArea(house);
+        addArea(shop);
+
+        areaIndex = 0;
+        initArea(areas[areaIndex]);
+
+        events(town,lab);
     }
 
     /**
@@ -67,22 +80,24 @@ public final class ICMon extends AreaGame {
     @Override
     public boolean begin(Window window, FileSystem fileSystem) {
         if (super.begin(window, fileSystem)) {
-            createAreas();
-            areaIndex = 0;
-            initArea(areas[areaIndex]);
-            ICBall ball = new ICBall(getCurrentArea(),new DiscreteCoordinates(6,6));
-            ICMonEvent event1 = new CollectItemEvent(new ICMonEventManager(),player,ball );
-            ICMonEvent event2 = new EndOfTheGameEvent(new ICMonEventManager(),player);
-            event1.onStart(new LogAction("CollectItemEvent started !"));
-            event1.onComplete(new LogAction("CollectItemEvent completed !"));
-            event1.onStart(new RegisterinAreaAction(getCurrentArea(),ball));
-            event2.onStart(new LogAction("EndOfTheGameEvent started !"));
-            event2.onComplete(new LogAction("EndOfTheGameEvent completed"));
-            event1.onComplete(new StartEventAction(event2));
-            event1.start();
+            createAreasAndEvents();
+            //ICMonEvent event1 = new CollectItemEvent(new ICMonEventManager(),player,ball );
+            //ICMonEvent event2 = new EndOfTheGameEvent(new ICMonEventManager(),player);
+            //event1.onStart(new LogAction("CollectItemEvent started !"));
+            //event1.onComplete(new LogAction("CollectItemEvent completed !"));
+            //event1.onStart(new RegisterinAreaAction(getCurrentArea(),ball));
+            //event2.onStart(new LogAction("EndOfTheGameEvent started !"));
+            //event2.onComplete(new LogAction("EndOfTheGameEvent completed"));
+            //event1.onComplete(new StartEventAction(event2));
+            //event1.start();
             return true;
         }
         return false;
+    }
+    public void events(Town town,Lab lab){
+        ICBall ball = new ICBall(town, new DiscreteCoordinates(6,6));
+        ICMonChainedEvent event = new ICMonChainedEvent(manager,player, new IntroductionEvent(manager,player),new FirstInteractionWithProfOakEvent(manager,player,lab), new CollectItemEvent(manager,player,ball,town), new FirstInteractionWithGarryEvent(manager,player),new EndOfTheGameEvent(manager,player));
+        event.start();
     }
 
     /**
@@ -137,15 +152,19 @@ public final class ICMon extends AreaGame {
     /**
      * ???
      */
-    private void switchArea() {
+    private void switchArea(String areaName, DiscreteCoordinates coordinates) {
+        for (Pokemon pokemon : player.getPokemons()){
+            pokemon.leaveArea();
+        }
         player.leaveArea();
-        areaIndex = (areaIndex == 0) ? 1 : 0;
-        ICMonArea currentArea = (ICMonArea) setCurrentArea(areas[areaIndex], false);
-        player.enterArea(currentArea, currentArea.getPlayerSpawnPosition());
+        ICMonArea currentArea = (ICMonArea) setCurrentArea(areaName, false);
+        for (Pokemon pokemon : player.getPokemons()){
+            pokemon.enterArea(currentArea,new DiscreteCoordinates(coordinates.x, coordinates.y+2));
+        }
+        player.enterArea(currentArea,coordinates );
     }
     public class ICMonGameState implements ICMonInteractionVisitor {
         private ICMonGameState(){}
-        private Pokemon currentChoice;
         public void acceptInteraction(Interactable interactable , boolean isCellInteraction){
             for(var event : ICMon.this.currentEvents)
                 interactable.acceptInteraction(event, isCellInteraction);
@@ -155,9 +174,7 @@ public final class ICMon extends AreaGame {
             //if (message instanceof PassDoorMessage){switchArea();}
         }
         public void passDoor(Door door){
-            player.leaveArea();
-            ICMonArea currentArea = (ICMonArea) setCurrentArea(door.getDestinationArea(), false);
-            player.enterArea(currentArea, door.getArrivalCoordinates());
+            switchArea(door.getDestinationArea(), door.getArrivalCoordinates());
         }
         public void requestThePause(){
             requestPause();
@@ -173,11 +190,7 @@ public final class ICMon extends AreaGame {
             } else if (event instanceof PokemonSelectionEvent){
                 PokemonSelectionEvent pokemonEvent = (PokemonSelectionEvent) event;
                 setPauseMenu(pokemonEvent.getPauseMenu());
-                currentChoice = ((PokemonSelectionEvent) event).getPauseMenu().getCurrentChoice();
             }
-        }
-        public Pokemon getCurrentChoice(){
-            return currentChoice;
         }
         public void suspendOtherEvents(){
             for (ICMonEvent event : currentEvents){

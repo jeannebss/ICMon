@@ -34,7 +34,7 @@ public class PokemonSelectionEvent extends ICMonEvent{
     public void update(float deltaTime) {
         if (!isCompleted() && !selectionMenu.isRunning()){
             complete();
-            manager.unRegisterEvent(this);
+            //manager.unRegisterEvent(this);
         }
     }
     public PokemonSelectionMenu getPauseMenu(){

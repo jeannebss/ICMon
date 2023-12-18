@@ -1,3 +1,4 @@
 <dialog>
-    <string>This is an interaction between the player and the assistant based on events !</string>
+    <!-- <string> This is an interaction between the player and the assistant based on events ! </string> -->
+    <string>You must collect the Ball in the Water ! </string>
 </dialog>

@@ -13,6 +13,8 @@ public class EndOfTheGameEvent extends ICMonEvent {
     private boolean interactionHappend=false;
     public EndOfTheGameEvent(ICMon.ICMonEventManager game, ICMonPlayer player) {
         super(game, player);
+        onStart(new LogAction("End of the game Starte"));
+        onComplete(new LogAction("End of the game finished"));
     }
     public void interactWith(ICShopAssistant assistant , boolean isCellInteraction){
         if (assistant.wantsViewInteraction()) {

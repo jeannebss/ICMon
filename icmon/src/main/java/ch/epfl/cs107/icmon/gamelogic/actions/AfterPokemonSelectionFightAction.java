@@ -33,8 +33,8 @@ public class AfterPokemonSelectionFightAction implements Action{
     public void perform(){
         pauseMenu = new ICMonFight(selectionMenu.getCurrentChoice(),(Pokemon) actor);
         PokemonFightEvent event = new PokemonFightEvent(player,manager,gameState,pauseMenu,actor);
-        manager.registerEvent(event);
-        gameState.send(new SuspendWithEvent(gameState,event));
+        //manager.registerEvent(event);
+        gameState.send(new SuspendWithEvent(event));
     }
 
 }

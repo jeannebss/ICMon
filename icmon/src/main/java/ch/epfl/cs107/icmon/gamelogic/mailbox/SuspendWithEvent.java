@@ -15,24 +15,12 @@ import ch.epfl.cs107.play.engine.Game;
 import ch.epfl.cs107.play.engine.PauseMenu;
 
 public class SuspendWithEvent extends GamePlayMessage {
-    private ICMon.ICMonGameState gameState;
     private ICMonEvent event;
-    private boolean started= false;
-    private boolean completed = false;
-    public SuspendWithEvent(ICMon.ICMonGameState gameState, ICMonEvent event){
+    public SuspendWithEvent(ICMonEvent event){
         this.event=event;
-        this.gameState=gameState;
     }
     @Override
     public void process() {
             event.start();
-            if (event.hasStarted() && !started){
-                gameState.suspendOtherEvents();
-                started = true;
-            }
-            if (event.isCompleted() && !completed){
-                gameState.resumeOtherEvents();
-                completed = true;
-            }
     }
 }

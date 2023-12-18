@@ -30,20 +30,6 @@ public class ICShopAssistant extends NPCActor{
  */
     /**
      * ???
-     * @return ???
-     */
-    public boolean wantsCellInteraction() {
-        return false;
-    }
-    /**
-     * ???
-     * @return ???
-     */
-    public boolean wantsViewInteraction() {
-        return true;
-    }
-    /**
-     * ???
      * @param v (AreaInteractionVisitor) : the visitor
      * @param isCellInteraction ???
      */

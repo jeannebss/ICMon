@@ -25,6 +25,7 @@ public class ICMonFight extends PauseMenu {
     private ICMonFightAction currentActionOpponent;
     private ICMonFightActionSelectionGraphics fightActionSelection;
     private boolean end=false;
+    private boolean opponentIsDead=false;
 
     public void drawMenu(Canvas canva){
         arena.draw(canva);
@@ -82,6 +83,7 @@ public class ICMonFight extends PauseMenu {
             case conclusion -> {
                 if (opponent.properties().hp()==0){
                     arena.setInteractionGraphics(new ICMonFightTextGraphics(CAMERA_SCALE_FACTOR , "The player has won the fight"));
+                    opponentIsDead=true;
                 } else if (!currentActionPlayer.doAction(opponent)) {
                     arena.setInteractionGraphics(new ICMonFightTextGraphics(CAMERA_SCALE_FACTOR , "The player decided not to continue the fight"));
                 } else if (player.properties().hp()==0){
@@ -100,6 +102,9 @@ public class ICMonFight extends PauseMenu {
     }
     public boolean isRunning(){
         return !end;
+    }
+    public boolean opponentIsDead(){
+        return opponentIsDead;
     }
     private enum State{
         introduction , actionSelection, executionOfTheSelectedAction, actionOfTheOpponent, conclusion
