@@ -13,7 +13,9 @@ import ch.epfl.cs107.icmon.actor.pokemon.Pokemon;
 import ch.epfl.cs107.icmon.area.ICMonBehavior;
 import ch.epfl.cs107.icmon.gamelogic.actions.LeaveAreaAction;
 import ch.epfl.cs107.icmon.gamelogic.events.PokemonFightEvent;
+import ch.epfl.cs107.icmon.gamelogic.events.PokemonSelectionEvent;
 import ch.epfl.cs107.icmon.gamelogic.fights.ICMonFight;
+import ch.epfl.cs107.icmon.gamelogic.fights.PokemonSelectionMenu;
 import ch.epfl.cs107.icmon.gamelogic.mailbox.GamePlayMessage;
 import ch.epfl.cs107.icmon.gamelogic.mailbox.ICMonMailBox;
 import ch.epfl.cs107.icmon.gamelogic.mailbox.PassDoorMessage;
@@ -64,8 +66,8 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
     private boolean isInDialog;
     private ICMon.ICMonEventManager manager;
     private ICMonFight pauseMenu;
+    private PokemonSelectionMenu selectionMenu;
     private List<Pokemon> pokemons;
-
 
 
     /**
@@ -81,8 +83,11 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
         pokemons.add(new Bulbizarre(owner,orientation,coordinates));
         pokemons.add(new Latios(owner,orientation,coordinates));
         pokemons.add(new Nidoqueen(owner,orientation,coordinates));
+        selectionMenu=new PokemonSelectionMenu(getPokemons());
     }
-
+    public List<Pokemon> getPokemons(){
+        return new ArrayList<>(pokemons);
+    }
     /**
      * ???
      *
@@ -201,15 +206,12 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
         }
     }
     private void fight(ICMonFightableActor actor){
-        PokemonFightEvent event = new PokemonFightEvent(manager,this,pauseMenu);
+        PokemonSelectionEvent event = new PokemonSelectionEvent(this, manager,gameState, selectionMenu, actor);
         manager.registerEvent(event);
-        gameState.send(new SuspendWithEvent(gameState,event));
-        event.onComplete(new LeaveAreaAction(actor));
-
+        event.start();
     }
     public void interactWith(Interactable other, boolean isCellInteraction) {
         other.acceptInteraction(handler, isCellInteraction);
-
     }
 
     /**
@@ -248,8 +250,8 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
             }
         }
         public void interactWith(Pokemon other, boolean isCellInteraction){
-            pauseMenu = new ICMonFight(pokemons.get(0),other);
             fight(other);
+            //pauseMenu = new ICMonFight(gameState.getCurrentChoice(),other);
         }
 
         public void interactWith(ICShopAssistant other, boolean isCellInteraction) {

@@ -6,15 +6,13 @@ package ch.epfl.cs107.icmon;/*
 import ch.epfl.cs107.icmon.actor.Door;
 import ch.epfl.cs107.icmon.actor.ICMonPlayer;
 import ch.epfl.cs107.icmon.actor.items.ICBall;
+import ch.epfl.cs107.icmon.actor.pokemon.Pokemon;
 import ch.epfl.cs107.icmon.area.ICMonArea;
 import ch.epfl.cs107.icmon.area.maps.Arena;
 import ch.epfl.cs107.icmon.area.maps.Lab;
 import ch.epfl.cs107.icmon.area.maps.Town;
 import ch.epfl.cs107.icmon.gamelogic.actions.*;
-import ch.epfl.cs107.icmon.gamelogic.events.CollectItemEvent;
-import ch.epfl.cs107.icmon.gamelogic.events.EndOfTheGameEvent;
-import ch.epfl.cs107.icmon.gamelogic.events.ICMonEvent;
-import ch.epfl.cs107.icmon.gamelogic.events.PokemonFightEvent;
+import ch.epfl.cs107.icmon.gamelogic.events.*;
 import ch.epfl.cs107.icmon.gamelogic.mailbox.ICMonMailBox;
 import ch.epfl.cs107.icmon.gamelogic.mailbox.GamePlayMessage;
 import ch.epfl.cs107.icmon.gamelogic.mailbox.PassDoorMessage;
@@ -147,6 +145,7 @@ public final class ICMon extends AreaGame {
     }
     public class ICMonGameState implements ICMonInteractionVisitor {
         private ICMonGameState(){}
+        private Pokemon currentChoice;
         public void acceptInteraction(Interactable interactable , boolean isCellInteraction){
             for(var event : ICMon.this.currentEvents)
                 interactable.acceptInteraction(event, isCellInteraction);
@@ -167,8 +166,18 @@ public final class ICMon extends AreaGame {
             requestResume();
         }
         public void setThePauseMenu(ICMonEvent event){
-            PokemonFightEvent pokemonEvent = (PokemonFightEvent) event;
-            setPauseMenu(pokemonEvent.getPauseMenu());
+
+            if (event instanceof PokemonFightEvent) {
+                PokemonFightEvent pokemonEvent = (PokemonFightEvent) event;
+                setPauseMenu(pokemonEvent.getPauseMenu());
+            } else if (event instanceof PokemonSelectionEvent){
+                PokemonSelectionEvent pokemonEvent = (PokemonSelectionEvent) event;
+                setPauseMenu(pokemonEvent.getPauseMenu());
+                currentChoice = ((PokemonSelectionEvent) event).getPauseMenu().getCurrentChoice();
+            }
+        }
+        public Pokemon getCurrentChoice(){
+            return currentChoice;
         }
         public void suspendOtherEvents(){
             for (ICMonEvent event : currentEvents){

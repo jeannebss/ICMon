@@ -26,7 +26,6 @@ public class ICMonFight extends PauseMenu {
     private ICMonFightActionSelectionGraphics fightActionSelection;
     private boolean end=false;
 
-    private float counter = 5f;
     public void drawMenu(Canvas canva){
         arena.draw(canva);
     }
@@ -44,7 +43,7 @@ public class ICMonFight extends PauseMenu {
                 Keyboard keyboard = getKeyboard();
                 if (keyboard.get(Keyboard.SPACE).isPressed()){
                     currentState = State.actionSelection;
-                    }
+                }
             }
             case actionSelection -> {
                 if (fightActionSelection==null) {
@@ -100,7 +99,7 @@ public class ICMonFight extends PauseMenu {
         }
     }
     public boolean isRunning(){
-        return (counter>0 || currentState==State.conclusion) && !end;
+        return !end;
     }
     private enum State{
         introduction , actionSelection, executionOfTheSelectedAction, actionOfTheOpponent, conclusion
