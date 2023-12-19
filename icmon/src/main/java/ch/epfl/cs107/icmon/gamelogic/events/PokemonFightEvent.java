@@ -27,11 +27,12 @@ public class PokemonFightEvent extends ICMonEvent{
         onStart(new SetPauseMenuAction(this,gameState));
         onStart(new RequestPauseAction(gameState));
         onComplete(new RequestResumeAction(gameState));
-        onComplete(new LeaveAreaAction(actor));
-    }
-    public PokemonFightEvent(ICMonPlayer player,ICMon.ICMonEventManager manager, ICMon.ICMonGameState gameState, ICMonFight pauseMenu,ICMonFightableActor actor,Garry garry){
-        this(player,manager,gameState,pauseMenu,actor);
-        this.garry=garry;
+        if (actor instanceof Garry){
+            onComplete(new LeaveAreaAction(((Garry) actor).getPokemon()));
+            garry=(Garry) actor;
+        } else {
+            onComplete(new LeaveAreaAction(actor));
+        }
     }
 
     @Override

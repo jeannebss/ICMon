@@ -34,22 +34,22 @@ public class PokemonSelectionMenu extends PauseMenu {
 
     public PokemonSelectionMenu(List<Pokemon> pokemons){
         this.pokemons=pokemons;
-        currentState = PokemonSelectionMenu.State.introduction;
+        currentState = PokemonSelectionMenu.State.INTRODUCTION;
     }
     public void update(float deltaTime) {
         Keyboard keyboard = getKeyboard();
         if (selectionGraphics==null) {selectionGraphics =new ICMonSelectionGraphics(CAMERA_SCALE_FACTOR,keyboard,pokemons);}
         super.update(deltaTime);
         switch (currentState){
-            case introduction -> {
+            case INTRODUCTION -> {
                 selectionGraphics.update(deltaTime);
                 if (selectionGraphics.choice()!=null){
                     currentChoice=selectionGraphics.choice();
                     selectionGraphics=null;
-                    currentState=State.conclusion;
+                    currentState=State.CONCLUSION;
                 }
             }
-            case conclusion -> end=true;
+            case CONCLUSION -> end=true;
         }
     }
 
@@ -64,6 +64,6 @@ public class PokemonSelectionMenu extends PauseMenu {
     }
 
     private enum State{
-        introduction , conclusion
+        INTRODUCTION , CONCLUSION
     }
 }

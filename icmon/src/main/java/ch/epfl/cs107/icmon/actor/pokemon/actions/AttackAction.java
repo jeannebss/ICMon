@@ -14,9 +14,10 @@ public class AttackAction implements ICMonFightAction {
     }
 
     public boolean doAction(Pokemon target) {
-        return target.isAlive();
+        return target != null;
     }
-    public void doAction(Pokemon target,Pokemon player){
+
+    public void doAction(Pokemon target, Pokemon player) {
         target.receiveDamage(player.properties().damage());
     }
 }

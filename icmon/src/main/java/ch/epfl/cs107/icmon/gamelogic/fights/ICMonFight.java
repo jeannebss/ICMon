@@ -34,19 +34,19 @@ public class ICMonFight extends PauseMenu {
         this.player=player;
         this.opponent=opponent;
         arena =new ICMonFightArenaGraphics(CAMERA_SCALE_FACTOR , player.properties(), opponent.properties());
-        currentState = State.introduction;
+        currentState = State.INTRODUCTION;
     }
     public void update(float deltaTime){
         super.update(deltaTime);
         switch (currentState){
-            case introduction -> {
+            case INTRODUCTION -> {
                 arena.setInteractionGraphics(new ICMonFightTextGraphics(CAMERA_SCALE_FACTOR , "Welcome to the fight"));
                 Keyboard keyboard = getKeyboard();
                 if (keyboard.get(Keyboard.SPACE).isPressed()){
-                    currentState = State.actionSelection;
+                    currentState = State.ACTION_SELECTION;
                 }
             }
-            case actionSelection -> {
+            case ACTION_SELECTION -> {
                 if (fightActionSelection==null) {
                     fightActionSelection = new ICMonFightActionSelectionGraphics(CAMERA_SCALE_FACTOR, getKeyboard(), player.listActions());
                     arena.setInteractionGraphics(fightActionSelection);
@@ -55,32 +55,34 @@ public class ICMonFight extends PauseMenu {
                 if (fightActionSelection.choice()!=null) {
                     currentActionPlayer= fightActionSelection.choice();
                     fightActionSelection=null;
-                    currentState = State.executionOfTheSelectedAction;
+                    currentState = State.EXECUTION_OF_THE_ACTION;
                 }
             }
-            case executionOfTheSelectedAction -> {
-                currentActionPlayer.doAction(opponent,player);
-                if (!currentActionPlayer.doAction(opponent)){
-                    currentState=State.conclusion;
+            case EXECUTION_OF_THE_ACTION -> {
+                if (!currentActionPlayer.doAction(opponent) || !areAlives()){
+                    currentState=State.CONCLUSION;
                 } else {
-                    currentState= State.actionOfTheOpponent;
+                    currentActionPlayer.doAction(opponent,player);
+                    currentState= State.ACTION_OF_THE_OPPONENT;
                 }
             }
-            case actionOfTheOpponent -> {
+            case ACTION_OF_THE_OPPONENT -> {
+                System.out.println(opponent.properties().hp());
                 for (ICMonFightAction action : opponent.listActions()){
                     if (Objects.equals(action.name(), "Attack")) {
                         currentActionOpponent = action;
-                        currentActionOpponent.doAction(player,opponent);
-                        if (!currentActionOpponent.doAction(player)) {
-                            currentState = State.conclusion;
+                        System.out.println(currentActionOpponent.doAction(player));
+                        if (!currentActionOpponent.doAction(player) || !areAlives()) {
+                            currentState = State.CONCLUSION;
                         } else {
-                            currentState = State.actionSelection;
+                            currentActionOpponent.doAction(player,opponent);
+                            currentState = State.ACTION_SELECTION;
                         }
                     }
 
                 }
             }
-            case conclusion -> {
+            case CONCLUSION -> {
                 if (opponent.properties().hp()==0){
                     arena.setInteractionGraphics(new ICMonFightTextGraphics(CAMERA_SCALE_FACTOR , "The player has won the fight"));
                     opponentIsDead=true;
@@ -100,6 +102,9 @@ public class ICMonFight extends PauseMenu {
 
         }
     }
+    private boolean areAlives(){
+        return player.isAlive() && opponent.isAlive();
+    }
     public boolean isRunning(){
         return !end;
     }
@@ -107,6 +112,6 @@ public class ICMonFight extends PauseMenu {
         return opponentIsDead;
     }
     private enum State{
-        introduction , actionSelection, executionOfTheSelectedAction, actionOfTheOpponent, conclusion
+        INTRODUCTION , ACTION_SELECTION, EXECUTION_OF_THE_ACTION, ACTION_OF_THE_OPPONENT, CONCLUSION
     }
 }

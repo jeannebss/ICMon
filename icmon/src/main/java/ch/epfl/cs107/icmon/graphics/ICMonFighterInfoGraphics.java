@@ -1,4 +1,3 @@
-
 package ch.epfl.cs107.icmon.graphics;
 
 import ch.epfl.cs107.icmon.actor.pokemon.Pokemon;
@@ -22,7 +21,7 @@ public final class ICMonFighterInfoGraphics implements Graphics, Positionable {
 
     private final ImageGraphics background;
 
-    public ICMonFighterInfoGraphics(Vector position, Pokemon.PokemonProperties properties){
+    public ICMonFighterInfoGraphics(Vector position, Pokemon.PokemonProperties properties) {
         // HR : set the position
         this.position = position;
 

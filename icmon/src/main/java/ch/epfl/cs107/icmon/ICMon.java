@@ -159,7 +159,7 @@ public final class ICMon extends AreaGame {
         player.leaveArea();
         ICMonArea currentArea = (ICMonArea) setCurrentArea(areaName, false);
         for (Pokemon pokemon : player.getPokemons()){
-            pokemon.enterArea(currentArea,new DiscreteCoordinates(coordinates.x, coordinates.y+2));
+            pokemon.enterArea(currentArea,new DiscreteCoordinates(coordinates.x, coordinates.y-1));
         }
         player.enterArea(currentArea,coordinates );
     }

@@ -13,5 +13,6 @@ public interface ICMonFightAction {
 
     boolean doAction(Pokemon target);
 
-    void doAction(Pokemon target,Pokemon player);
+    default void doAction(Pokemon target, Pokemon player) {
     }
+}

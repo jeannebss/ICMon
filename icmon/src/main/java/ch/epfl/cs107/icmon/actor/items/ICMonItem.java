@@ -15,9 +15,12 @@ import java.util.Collections;
 import java.util.List;
 
 public abstract class ICMonItem extends CollectableAreaEntity {
+    //The sprite of the item
     private final Sprite sprite;
+
     /**
-     * ???
+     * Draw the item
+     *
      * @param canvas target, not null
      */
     @Override
@@ -25,40 +28,55 @@ public abstract class ICMonItem extends CollectableAreaEntity {
         sprite.draw(canvas);
     }
 
-    public ICMonItem(Area area, DiscreteCoordinates position, String spriteName){
-        super(area, Orientation.DOWN,position);
-        sprite = new RPGSprite(spriteName , 1f, 1f, this);
-    }
     /**
-     * ???
-     * @return ???
+     * Constructor for the ICMonItem
+     *
+     * @param area       (Area): Owner area. Not null
+     * @param position   (DiscreteCoordinates): Initial position of the entity. Not null
+     * @param spriteName (String): Name of the sprite associated to the entity. Not null
+     */
+    public ICMonItem(Area area, DiscreteCoordinates position, String spriteName) {
+        super(area, Orientation.DOWN, position);
+        sprite = new RPGSprite(spriteName, 1f, 1f, this);
+    }
+
+    /**
+     * Defines if the ICMonItem is View Interactable
+     *
+     * @return (boolean) : true if the ICBall is View Interactable, false otherwise.
      */
     @Override
     public boolean isViewInteractable() {
         return false;
     }
+
     /**
-     * ???
-     * @return ???
+     * Defines if the ICMonItem is Cell Interactable
+     *
+     * @return (boolean) : true if the ICBall is Cell Interactable, false otherwise.
      */
     @Override
-    public boolean isCellInteractable(){ return true;}
+    public boolean isCellInteractable() {
+        return true;
+    }
+
     /**
-     * ???
-     * @return ???
+     * Defines if the ICMonItem takes Cell Space
+     *
+     * @return (boolean) : true if the ICBall takes Cell Space, false otherwise.
      */
     @Override
     public boolean takeCellSpace() {
         return true;
     }
+
     /**
-     * ???
-     * @return ???
+     * Getter for the CurrentCells of the ICMonItem
+     *
+     * @return (List < DiscreteCoordinates >) : the list of the current cells of the ICMonItem
      */
     @Override
     public List<DiscreteCoordinates> getCurrentCells() {
         return Collections.singletonList(getCurrentMainCellCoordinates());
     }
-
-
 }

@@ -27,35 +27,37 @@ import java.util.List;
  */
 public abstract class Pokemon extends ICMonActor implements ICMonFightableActor {
     private final String name;
-    private int currentHp;
-    private final int maxHp;
+    private float currentHp;
+    private final float maxHp;
     private final int damagePoints;
     private final Sprite sprite;
-    private boolean isAlive= true;
     private List<ICMonFightAction> actions;
 
-    public Pokemon(Area owner, Orientation orientation, DiscreteCoordinates coordinates, String name, int maxHp, int damagePoints, ICMonFightAction ... fightActions){
-        super(owner, orientation,coordinates);
-        this.name=name;
-        this.currentHp=maxHp;
-        this.maxHp=maxHp;
-        this.damagePoints=damagePoints;
+    public Pokemon(Area owner, Orientation orientation, DiscreteCoordinates coordinates, String name, float maxHp, int damagePoints, ICMonFightAction... fightActions) {
+        super(owner, orientation, coordinates);
+        this.name = name;
+        this.currentHp = maxHp;
+        this.maxHp = maxHp;
+        this.damagePoints = damagePoints;
         sprite = new RPGSprite("pokemon/" + name, 1, 1, this);
         actions = Arrays.asList(fightActions);
     }
-    public List<ICMonFightAction> listActions(){
+
+    public List<ICMonFightAction> listActions() {
         return new ArrayList<>(actions);
     }
-    public boolean isAlive(){
-        return isAlive;
+
+    public boolean isAlive() {
+        return currentHp > 0;
     }
-    public void receiveDamage(int damagePoints){
-        if ((currentHp-=damagePoints)>=0){
-            currentHp-=damagePoints;
-        }else{
-            currentHp=0;
-            isAlive=false;}
+
+    public void receiveDamage(int damagePoints) {
+        currentHp -= damagePoints;
+        if (currentHp <= 0) {
+            currentHp = 0;
+        }
     }
+
     /**
      * ???
      *
@@ -65,9 +67,11 @@ public abstract class Pokemon extends ICMonActor implements ICMonFightableActor 
     public void draw(Canvas canvas) {
         sprite.draw(canvas);
     }
+
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
-        ((ICMonInteractionVisitor) v).interactWith(this , isCellInteraction);
+        ((ICMonInteractionVisitor) v).interactWith(this, isCellInteraction);
     }
+
     /**
      * ???
      *
@@ -77,28 +81,35 @@ public abstract class Pokemon extends ICMonActor implements ICMonFightableActor 
     public List<DiscreteCoordinates> getCurrentCells() {
         return Collections.singletonList(getCurrentMainCellCoordinates());
     }
-    public PokemonProperties properties(){
+
+    @Override
+    public boolean takeCellSpace() {
+        return super.takeCellSpace();
+    }
+
+    public PokemonProperties properties() {
         return new PokemonProperties();
     }
 
-        /**
-         * @author Hamza REMMAL (hamza.remmal@epfl.ch)
-         */
+    /**
+     * @author Hamza REMMAL (hamza.remmal@epfl.ch)
+     */
+
     public final class PokemonProperties {
 
-        public String name(){
+        public String name() {
             return name;
         }
 
-        public float hp(){
+        public float hp() {
             return currentHp;
         }
 
-        public float maxHp(){
+        public float maxHp() {
             return maxHp;
         }
 
-        public int damage(){
+        public int damage() {
             return damagePoints;
         }
     }

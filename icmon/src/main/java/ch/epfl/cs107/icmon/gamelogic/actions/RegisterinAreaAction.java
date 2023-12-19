@@ -11,8 +11,8 @@ public class RegisterinAreaAction implements Action {
     private Area area;
     private AreaEntity actor;
     public RegisterinAreaAction(Area area, AreaEntity actor){
-    this.area=area;
-    this.actor=actor;
+        this.area=area;
+        this.actor=actor;
     }
     public void perform(){
         area.registerActor(actor);

@@ -34,7 +34,7 @@ public class FirstInteractionWithProfOakEvent extends ICMonEvent{
     }
     public void interactWith(ICShopAssistant assistant , boolean isCellInteraction){
         if (assistant.wantsViewInteraction()){
-                player.openDialog("first_interaction_with_oak_event_icshopassistant");
+            player.openDialog("first_interaction_with_oak_event_icshopassistant");
         }
     }
     @Override

@@ -26,7 +26,7 @@ public class FirstInteractionWithGarryEvent extends ICMonEvent{
     }
     public void interactWith(Garry garry , boolean isCellInteraction){
         if (garry.wantsViewInteraction()) {
-            player.fightGarry(garry);
+            player.fight(garry, player.getPokemons());
             interacted=true;
         }
     }

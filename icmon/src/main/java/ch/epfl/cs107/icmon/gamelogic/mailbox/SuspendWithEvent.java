@@ -21,6 +21,6 @@ public class SuspendWithEvent extends GamePlayMessage {
     }
     @Override
     public void process() {
-            event.start();
+        event.start();
     }
 }

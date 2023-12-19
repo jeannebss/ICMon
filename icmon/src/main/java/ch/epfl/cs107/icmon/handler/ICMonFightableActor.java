@@ -9,7 +9,5 @@ import ch.epfl.cs107.icmon.gamelogic.fights.ICMonFight;
 import ch.epfl.cs107.play.engine.actor.Entity;
 
 public interface ICMonFightableActor {
-    //default void interactWith(Pokemon other, boolean isCellInteraction){}
-    //default void interactWith(Entity other, boolean isCellInteraction){}
-    public void leaveArea();
+    void leaveArea();
 }

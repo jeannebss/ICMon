@@ -8,12 +8,11 @@ import ch.epfl.cs107.icmon.actor.items.ICBall;
 import ch.epfl.cs107.icmon.actor.npc.Garry;
 import ch.epfl.cs107.icmon.actor.npc.ICShopAssistant;
 import ch.epfl.cs107.icmon.actor.npc.ProfOak;
-import ch.epfl.cs107.icmon.actor.pokemon.Bulbizarre;
-import ch.epfl.cs107.icmon.actor.pokemon.Latios;
-import ch.epfl.cs107.icmon.actor.pokemon.Nidoqueen;
-import ch.epfl.cs107.icmon.actor.pokemon.Pokemon;
+import ch.epfl.cs107.icmon.actor.pokemon.*;
 import ch.epfl.cs107.icmon.area.ICMonBehavior;
 import ch.epfl.cs107.icmon.gamelogic.actions.LeaveAreaAction;
+import ch.epfl.cs107.icmon.gamelogic.actions.RegisterinAreaAction;
+import ch.epfl.cs107.icmon.gamelogic.actions.UnRegisterEventAction;
 import ch.epfl.cs107.icmon.gamelogic.events.PokemonFightEvent;
 import ch.epfl.cs107.icmon.gamelogic.events.PokemonSelectionEvent;
 import ch.epfl.cs107.icmon.gamelogic.fights.ICMonFight;
@@ -46,7 +45,7 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
     /**
      * ???
      */
-    private final static int ANIMATION_DURATION = 8;
+    private final static int ANIMATION_DURATION = 2;
     private final ICMonPlayerInteractionHandler handler = new ICMonPlayerInteractionHandler();
     /**
      * ???
@@ -85,9 +84,10 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
         pokemons= new ArrayList<>();
         pokemonsForTheArena=new ArrayList<>();
         pokemonsForTheArena.add(new Bulbizarre(owner,orientation,coordinates));
+        pokemonsForTheArena.add(new Poussacha(owner,orientation,coordinates));
+        pokemonsForTheArena.add(new Cobray(owner,orientation,coordinates));
         pokemonsForTheArena.add(new Latios(owner,orientation,coordinates,false));
         pokemonsForTheArena.add(new Nidoqueen(owner,orientation,coordinates,false));
-        selectionMenu=new PokemonSelectionMenu(getPokemonsForTheArena());
     }
     public List<Pokemon> getPokemons(){
         return new ArrayList<>(pokemons);
@@ -132,6 +132,13 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
                 sprite.update(deltaTime);
             } else {
                 sprite.reset();
+            }
+        }
+        for (int i=0; i<pokemons.size(); ++i){
+            Pokemon pokemon = pokemons.get(i);
+            if (!pokemon.isAlive()){
+                new LeaveAreaAction(pokemon).perform();
+                pokemons.remove(pokemon);
             }
         }
     }
@@ -220,16 +227,11 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
         }
     }
     //methode avec selections
-    private void fight(ICMonFightableActor actor){
+    public void fight(ICMonFightableActor actor, List<Pokemon> pokemons){
+        selectionMenu=new PokemonSelectionMenu(pokemons);
         PokemonSelectionEvent event = new PokemonSelectionEvent(this, manager,gameState, selectionMenu, actor);
         //manager.registerEvent(event);
         event.start();
-    }
-    public void fightGarry(Garry garry) {
-        pauseMenu = new ICMonFight(pokemons.get(0), garry.getPokemon());
-        PokemonFightEvent event = new PokemonFightEvent(this,manager,gameState,pauseMenu,garry.getPokemon(),garry);
-        event.start();
-
     }
     public void interactWith(Interactable other, boolean isCellInteraction) {
         other.acceptInteraction(handler, isCellInteraction);
@@ -271,7 +273,7 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
             }
         }
         public void interactWith(Pokemon other, boolean isCellInteraction){
-                fight(other);
+            fight(other, getPokemonsForTheArena());
             //pauseMenu = new ICMonFight(gameState.getCurrentChoice(),other);
         }
 

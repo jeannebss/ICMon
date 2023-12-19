@@ -5,6 +5,7 @@ package ch.epfl.cs107.icmon.gamelogic.actions;/*
 
 import ch.epfl.cs107.icmon.ICMon;
 import ch.epfl.cs107.icmon.actor.ICMonPlayer;
+import ch.epfl.cs107.icmon.actor.npc.Garry;
 import ch.epfl.cs107.icmon.actor.pokemon.Pokemon;
 import ch.epfl.cs107.icmon.gamelogic.events.ICMonEvent;
 import ch.epfl.cs107.icmon.gamelogic.events.PokemonFightEvent;
@@ -22,6 +23,7 @@ public class AfterPokemonSelectionFightAction implements Action{
     private final ICMon.ICMonEventManager manager;
     private ICMonFight pauseMenu;
     private final PokemonSelectionMenu selectionMenu;
+    private Garry garry;
     public AfterPokemonSelectionFightAction(ICMonPlayer player, ICMon.ICMonEventManager manager, ICMon.ICMonGameState gameState, PokemonSelectionMenu selectionMenu, ICMonFightableActor actor){
         this.player=player;
         this.manager=manager;
@@ -31,7 +33,11 @@ public class AfterPokemonSelectionFightAction implements Action{
     }
     @Override
     public void perform(){
-        pauseMenu = new ICMonFight(selectionMenu.getCurrentChoice(),(Pokemon) actor);
+        if (actor instanceof Garry){
+            pauseMenu = new ICMonFight(selectionMenu.getCurrentChoice(),((Garry) actor).getPokemon());
+        } else {
+            pauseMenu = new ICMonFight(selectionMenu.getCurrentChoice(),(Pokemon) actor);
+        }
         PokemonFightEvent event = new PokemonFightEvent(player,manager,gameState,pauseMenu,actor);
         //manager.registerEvent(event);
         gameState.send(new SuspendWithEvent(event));

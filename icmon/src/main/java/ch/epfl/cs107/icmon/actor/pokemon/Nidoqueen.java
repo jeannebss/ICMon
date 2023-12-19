@@ -11,8 +11,8 @@ import ch.epfl.cs107.play.math.Orientation;
 
 public class Nidoqueen extends Pokemon{
     private boolean takeCellSpace;
-    public Nidoqueen(Area owner, Orientation orientation, DiscreteCoordinates coordinates,boolean takeCellSpace){
-        super(owner,orientation,coordinates,"nidoqueen",10,1,new RunAwayAction(),new AttackAction());
+    public Nidoqueen(Area owner, Orientation orientation, DiscreteCoordinates coordinates, boolean takeCellSpace){
+        super(owner,orientation,coordinates,"nidoqueen",10,5,new RunAwayAction(),new AttackAction());
         this.takeCellSpace=takeCellSpace;
     }
     public boolean takeCellSpace() {

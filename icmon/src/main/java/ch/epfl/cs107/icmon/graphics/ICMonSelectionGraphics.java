@@ -54,10 +54,11 @@ public final class ICMonSelectionGraphics implements Updatable {
         if (keyboard.get(Keyboard.LEFT).isPressed()){
             currentChoice = max(0, currentChoice - 1);
         } else if (keyboard.get(Keyboard.RIGHT).isPressed()){
-        currentChoice = min(currentChoice + 1, pokemons.length - 1);}
+            currentChoice = min(currentChoice + 1, pokemons.length - 1);}
         else if (keyboard.get(Keyboard.ENTER).isPressed()) {
             choice = pokemons[currentChoice];
         }
+
         // HR : Prepare the left selector
         if (currentChoice == 0){
             selectors[0] = null;
@@ -69,20 +70,21 @@ public final class ICMonSelectionGraphics implements Updatable {
             selectors[0] = new GraphicsEntity(new Vector(scale / 3 - 5f, scale / 2 - 4f), image);
         }
         // HR : Prepare the middle selector
-        var spriteName1 = "pokemon/" + pokemons[currentChoice].properties().name();
-        var scale1 = CAMERA_SCALE_FACTOR;
-        var image1 = new ImageGraphics(ResourcePath.getSprite(spriteName1), scale1 / 2, scale1 / 2);
-        image1.setAlpha(.6f);
-        selectors[1] = new GraphicsEntity(new Vector(scale1 / 3 , scale1 / 2 - 4f), image1);
+        { var spriteName = "pokemon/" + pokemons[currentChoice].properties().name();
+            var scale = CAMERA_SCALE_FACTOR;
+            var image = new ImageGraphics(ResourcePath.getSprite(spriteName), scale / 2, scale / 2);
+            image.setAlpha(.6f);
+            selectors[1] = new GraphicsEntity(new Vector(scale / 3 , scale / 2 - 4f), image);}
+
         // HR : Prepare the Right selector
         if (currentChoice == pokemons.length - 1 ){
             selectors[2] = null;
         } else {
-            var spriteName2 = "pokemon/" + pokemons[currentChoice + 1].properties().name();
-            var scale2 = CAMERA_SCALE_FACTOR;
-            var image2 = new ImageGraphics(ResourcePath.getSprite(spriteName2), scale2 / 2, scale2 / 2);
-            image2.setAlpha(.6f);
-            selectors[2] = new GraphicsEntity(new Vector(scale2 / 3 + 5f, scale2 / 2 - 4f), image2);
+            var spriteName = "pokemon/" + pokemons[currentChoice + 1].properties().name();
+            var scale = CAMERA_SCALE_FACTOR;
+            var image = new ImageGraphics(ResourcePath.getSprite(spriteName), scale / 2, scale / 2);
+            image.setAlpha(.6f);
+            selectors[2] = new GraphicsEntity(new Vector(scale / 3 + 5f, scale / 2 - 4f), image);
         }
     }
 
@@ -98,4 +100,3 @@ public final class ICMonSelectionGraphics implements Updatable {
                 selector.draw(canvas);
     }
 }
-

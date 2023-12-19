@@ -9,9 +9,11 @@ import ch.epfl.cs107.icmon.handler.ICMonFightableActor;
 
 public class LeaveAreaAction implements Action {
     private ICMonFightableActor actor;
-    public LeaveAreaAction(ICMonFightableActor other){
+
+    public LeaveAreaAction(ICMonFightableActor other) {
         this.actor = other;
     }
+
     @Override
     public void perform() {
         actor.leaveArea();

@@ -68,7 +68,7 @@ public class ICMonBehavior extends AreaBehavior {
     public class ICMonCell extends AreaBehavior.Cell {
         /// Type of the cell following the enum
         private final ICMonCellType type;
-        private boolean taken = false;
+        private boolean alreadyTaken = false;
 
         /**
          * Default Tuto2Cell Constructor
@@ -84,18 +84,19 @@ public class ICMonBehavior extends AreaBehavior {
 
         @Override
         protected boolean canLeave(Interactable entity) {
-            taken=false;
+            alreadyTaken=false;
             return true;
         }
 
         @Override
         protected boolean canEnter(Interactable entity) {
-            if (entity instanceof Door || entity instanceof Pokemon) {
+            if (entity == null || type.walkingType == AllowedWalkingType.NONE || alreadyTaken) {
+                return false;
+            }else {
+                if (entity.takeCellSpace()){
+                    alreadyTaken=true;
+                }
                 return true;
-            } else {
-                boolean result = entity.takeCellSpace() && (type.walkingType != AllowedWalkingType.NONE) && !taken;
-                taken = true;
-                return result;
             }
         }
 

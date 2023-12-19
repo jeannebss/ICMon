@@ -16,9 +16,4 @@ public class RunAwayAction implements ICMonFightAction {
     public boolean doAction(Pokemon target) {
         return false;
     }
-
-    @Override
-    public void doAction(Pokemon target, Pokemon player) {
-
-    }
 }
