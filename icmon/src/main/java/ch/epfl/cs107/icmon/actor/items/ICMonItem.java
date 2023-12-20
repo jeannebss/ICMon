@@ -15,12 +15,12 @@ import java.util.Collections;
 import java.util.List;
 
 public abstract class ICMonItem extends CollectableAreaEntity {
-    //The sprite of the item
+
+    //The sprite of the item, final because it will never change
     private final Sprite sprite;
 
     /**
      * Draw the item
-     *
      * @param canvas target, not null
      */
     @Override
@@ -29,8 +29,7 @@ public abstract class ICMonItem extends CollectableAreaEntity {
     }
 
     /**
-     * Constructor for the ICMonItem
-     *
+     * Default ICMonItem constructor
      * @param area       (Area): Owner area. Not null
      * @param position   (DiscreteCoordinates): Initial position of the entity. Not null
      * @param spriteName (String): Name of the sprite associated to the entity. Not null
@@ -42,7 +41,6 @@ public abstract class ICMonItem extends CollectableAreaEntity {
 
     /**
      * Defines if the ICMonItem is View Interactable
-     *
      * @return (boolean) : true if the ICBall is View Interactable, false otherwise.
      */
     @Override
@@ -52,7 +50,6 @@ public abstract class ICMonItem extends CollectableAreaEntity {
 
     /**
      * Defines if the ICMonItem is Cell Interactable
-     *
      * @return (boolean) : true if the ICBall is Cell Interactable, false otherwise.
      */
     @Override
@@ -62,7 +59,6 @@ public abstract class ICMonItem extends CollectableAreaEntity {
 
     /**
      * Defines if the ICMonItem takes Cell Space
-     *
      * @return (boolean) : true if the ICBall takes Cell Space, false otherwise.
      */
     @Override
@@ -72,7 +68,6 @@ public abstract class ICMonItem extends CollectableAreaEntity {
 
     /**
      * Getter for the CurrentCells of the ICMonItem
-     *
      * @return (List < DiscreteCoordinates >) : the list of the current cells of the ICMonItem
      */
     @Override

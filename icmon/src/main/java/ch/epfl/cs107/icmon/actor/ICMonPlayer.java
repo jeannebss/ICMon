@@ -11,25 +11,16 @@ import ch.epfl.cs107.icmon.actor.npc.ProfOak;
 import ch.epfl.cs107.icmon.actor.pokemon.*;
 import ch.epfl.cs107.icmon.area.ICMonBehavior;
 import ch.epfl.cs107.icmon.gamelogic.actions.LeaveAreaAction;
-import ch.epfl.cs107.icmon.gamelogic.actions.RegisterinAreaAction;
-import ch.epfl.cs107.icmon.gamelogic.actions.UnRegisterEventAction;
-import ch.epfl.cs107.icmon.gamelogic.events.PokemonFightEvent;
 import ch.epfl.cs107.icmon.gamelogic.events.PokemonSelectionEvent;
-import ch.epfl.cs107.icmon.gamelogic.fights.ICMonFight;
 import ch.epfl.cs107.icmon.gamelogic.fights.PokemonSelectionMenu;
-import ch.epfl.cs107.icmon.gamelogic.mailbox.GamePlayMessage;
-import ch.epfl.cs107.icmon.gamelogic.mailbox.ICMonMailBox;
 import ch.epfl.cs107.icmon.gamelogic.mailbox.PassDoorMessage;
-import ch.epfl.cs107.icmon.gamelogic.mailbox.SuspendWithEvent;
 import ch.epfl.cs107.icmon.handler.ICMonFightableActor;
 import ch.epfl.cs107.icmon.handler.ICMonInteractionVisitor;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.actor.Interactor;
 import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
-import ch.epfl.cs107.play.engine.Game;
 import ch.epfl.cs107.play.engine.actor.OrientedAnimation;
-import ch.epfl.cs107.play.engine.actor.Sprite;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 import ch.epfl.cs107.play.window.Button;
@@ -42,38 +33,45 @@ import java.util.Collections;
 import java.util.List;
 
 public class ICMonPlayer extends ICMonActor implements Interactor {
-    /**
-     * ???
-     */
+
+    //Animation duration in frame number, final and static because it's a constant
     private final static int ANIMATION_DURATION = 2;
+
+    //Handler for interactions, final because it won't change
     private final ICMonPlayerInteractionHandler handler = new ICMonPlayerInteractionHandler();
-    /**
-     * ???
-     */
+
+    //Sprite of the player
     private OrientedAnimation sprite;
-    /**
-     * ???
-     */
-    private OrientedAnimation[] orientations = {new OrientedAnimation("actors/player",ANIMATION_DURATION/2,Orientation.DOWN,this),new OrientedAnimation("actors/player_water",ANIMATION_DURATION/2,Orientation.DOWN,this)};
-    /**
-     * ???
-     */
-    private int index = 0;
-    /**
-     * ???
-     */
+
+    //Array of the two possible orientations of the player, final because it won't change
+    private final OrientedAnimation[] orientations = {new OrientedAnimation("actors/player",ANIMATION_DURATION/2,Orientation.DOWN,this),new OrientedAnimation("actors/player_water",ANIMATION_DURATION/2,Orientation.DOWN,this)};
+
+    //State of the game, final because it won't change
     private final ICMon.ICMonGameState gameState;
-    private Dialog dialog;
-    private boolean isInDialog;
-    private ICMon.ICMonEventManager manager;
-    private ICMonFight pauseMenu;
-    private PokemonSelectionMenu selectionMenu;
-    private List<Pokemon> pokemons;
-    private List<Pokemon> pokemonsForTheArena;
 
+    //Dialog of the player
+    private Dialog dialog;
+
+    //Boolean to know if the player is in a dialog
+    private boolean isInDialog;
+
+    //Manager of the events of the game, final because it won't change
+    private final ICMon.ICMonEventManager manager;
+
+    //List of the pokemons of the player
+    private final List<Pokemon> pokemons;
+
+    //List of the pokemons that can be used in the arena, final because it won't change
+    private final List<Pokemon> pokemonsForTheArena;
 
     /**
-     * ???
+     * Default ICMonPlayer constructor
+     * @param owner (Area): the area where the player is, not null
+     * @param orientation (Orientation): the orientation of the player, not null
+     * @param coordinates (DiscreteCoordinates): the coordinates of the player, not null
+     * @param spriteName (String): the name of the sprite of the player, not null
+     * @param gameState (ICMon.ICMonGameState): the state of the game, not null
+     * @param manager (ICMon.ICMonEventManager): the manager of the events of the game, not null
      */
     public ICMonPlayer(Area owner, Orientation orientation, DiscreteCoordinates coordinates, String spriteName, ICMon.ICMonGameState gameState, ICMon.ICMonEventManager manager) {
         super(owner, orientation, coordinates);
@@ -89,16 +87,31 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
         pokemonsForTheArena.add(new Latios(owner,orientation,coordinates,false));
         pokemonsForTheArena.add(new Nidoqueen(owner,orientation,coordinates,false));
     }
+
+    /**
+     * Getter for the list of the pokemons of the player
+     * @return (List<Pokemon>): a copy of the list of the pokemons of the player
+     */
     public List<Pokemon> getPokemons(){
         return new ArrayList<>(pokemons);
     }
+
+    /**
+     * Getter for the list of the pokemons that can be used in the arena
+     * @return (List<Pokemon>): a copy of the list of the pokemons that can be used in the arena
+     */
     public List<Pokemon> getPokemonsForTheArena(){ return new ArrayList<>(pokemonsForTheArena);}
+
+    /**
+     * Add a pokemon to the list of the pokemons of the player
+     * @param pokemon (Pokemon): the pokemon to add, not null
+     */
     public void addPokemon(Pokemon pokemon){
         pokemons.add(pokemon);
     }
+
     /**
-     * ???
-     *
+     * Draw the player and the dialog if the player is in a dialog
      * @param canvas target, not null
      */
     @Override
@@ -110,8 +123,7 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
     }
 
     /**
-     * ???
-     *
+     * Update the player, its pokemons and the dialog if the player is in a dialog
      * @param deltaTime elapsed time since last update, in seconds, non-negative
      */
     public void update(float deltaTime) {
@@ -142,15 +154,19 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
             }
         }
     }
-    public boolean isInDialog(){
-        return isInDialog;
+
+    /**
+     * Getter to know if the player is in a dialog
+     * @return (boolean): true if the player is not in a dialog, false otherwise
+     */
+    public boolean isNotInDialog(){
+        return !isInDialog;
     }
 
     /**
      * Orientate and Move this player in the given orientation if the given button is down
-     *
      * @param orientation (Orientation): given orientation, not null
-     * @param b           (Button): button corresponding to the given orientation, not null
+     * @param b (Button): button corresponding to the given orientation, not null
      */
     private void moveIfPressed(Orientation orientation, Button b) {
         if (b.isDown()) {
@@ -173,9 +189,9 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
     }
 
     /**
-     * ???
-     *
-     * @return ???
+     * Getter to know if the player takes cell space
+     * It is true in this case
+     * return (boolean): true if the player takes cell space, false otherwise
      */
     @Override
     public boolean takeCellSpace() {
@@ -183,9 +199,8 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
     }
 
     /**
-     * ???
-     *
-     * @return ???
+     * Getter for the list of the cells occupied by the player
+     * @return (List<DiscreteCoordinates>): a list containing the coordinates of the cell occupied by the player
      */
     @Override
     public List<DiscreteCoordinates> getCurrentCells() {
@@ -193,9 +208,8 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
     }
 
     /**
-     * ???
-     *
-     * @return ???
+     * Getter for the list of the cells viewed by the player
+     * @return (List<DiscreteCoordinates>): a list containing the coordinates of the cell viewed by the player
      */
     @Override
     public List<DiscreteCoordinates> getFieldOfViewCells() {
@@ -203,9 +217,9 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
     }
 
     /**
-     * ???
-     *
-     * @return ???
+     * Getter to know if the player wants cell interaction
+     * It is true in this case
+     * return (boolean): true if the player wants cell interaction, false otherwise
      */
     @Override
     public boolean wantsCellInteraction() {
@@ -213,9 +227,9 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
     }
 
     /**
-     * ???
-     *
-     * @return ???
+     * Getter to know if the player wants view interaction
+     * Depends on the key pressed by the player
+     * return (boolean): true if the player presses the L key, false otherwise
      */
     @Override
     public boolean wantsViewInteraction() {
@@ -226,35 +240,59 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
             return false;
         }
     }
-    //methode avec selections
+
+    /**
+     * Fight against a pokemon
+     * @param actor (ICMonFightableActor): the actor that fights against the player, not null
+     * @param pokemons (List<Pokemon>): the list of the pokemons that can be used by the player during the fight, not null
+     */
     public void fight(ICMonFightableActor actor, List<Pokemon> pokemons){
-        selectionMenu=new PokemonSelectionMenu(pokemons);
+        PokemonSelectionMenu selectionMenu = new PokemonSelectionMenu(pokemons);
         PokemonSelectionEvent event = new PokemonSelectionEvent(this, manager,gameState, selectionMenu, actor);
-        //manager.registerEvent(event);
         event.start();
     }
+
+    /**
+     * Redirect the interaction to the handler of the player
+     * @param other (Interactable). The other interactable entity, not null
+     * @param isCellInteraction (boolean). Whether the interaction comes from a cell or not
+     */
+    @Override
     public void interactWith(Interactable other, boolean isCellInteraction) {
         other.acceptInteraction(handler, isCellInteraction);
     }
 
     /**
-     * ???
-     *
-     * @param v                 (AreaInteractionVisitor) : the visitor
-     * @param isCellInteraction ???
+     * Redirect the interaction to the ICMonInteractionVisitor
+     * @param v (AreaInteractionVisitor). The visitor, not null
+     * @param isCellInteraction (boolean). Whether the interaction comes from a cell or not
      */
     @Override
-
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
         ((ICMonInteractionVisitor) v).interactWith(this, isCellInteraction);
     }
 
+    /**
+     * Open a dialog with the given message
+     * @param message (String): the message of the dialog, not null
+     */
     public void openDialog(String message) {
         dialog = new Dialog(message);
         isInDialog = true;
     }
 
-    private class ICMonPlayerInteractionHandler implements ICMonInteractionVisitor {
+    /**
+     * Nested class to handle the interactions of the player, final because it won't change
+     */
+    private final class ICMonPlayerInteractionHandler implements ICMonInteractionVisitor {
+
+        /**
+         * Interact with the given ICMonCell
+         * Test if the player can walk on the cell and if it is the case, orientate the player in the right way
+         * @param other (ICMonBehavior.ICMonCell): the ICMonCell to interact with, not null
+         * @param isCellInteraction (boolean): true if the interaction is a cell interaction, false otherwise
+         */
+        @Override
         public void interactWith(ICMonBehavior.ICMonCell other, boolean isCellInteraction) {
             if (isCellInteraction) {
                 if (other.walkingType() == ICMonBehavior.AllowedWalkingType.FEET) {
@@ -267,33 +305,79 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
             }
         }
 
+        /**
+         * Interact with the given ICBall
+         * If the player wants view interaction, collect the ICBall
+         * @param other (ICBall): the ICBall to interact with, not null
+         * @param isCellInteraction (boolean): true if the interaction is a cell interaction, false otherwise
+         */
+        @Override
         public void interactWith(ICBall other, boolean isCellInteraction) {
             if (wantsViewInteraction()) {
                 other.collect();
             }
         }
+
+        /**
+         * Interact with the given Pokemon
+         * If the player wants view interaction, fight against the Pokemon
+         * @param other (Pokemon): the Pokemon to interact with, not null
+         * @param isCellInteraction (boolean): true if the interaction is a cell interaction, false otherwise
+         */
+        @Override
         public void interactWith(Pokemon other, boolean isCellInteraction){
-            fight(other, getPokemonsForTheArena());
-            //pauseMenu = new ICMonFight(gameState.getCurrentChoice(),other);
+            if (wantsViewInteraction()) {
+                fight(other, getPokemonsForTheArena());
+            }
         }
 
+        /**
+         * Interact with the given ICShopAssistant
+         * If the player wants view interaction, delegate the interaction to the gameState
+         * @param other (ICShopAssistant): the ICShopAssistant to interact with, not null
+         * @param isCellInteraction (boolean): true if the interaction is a cell interaction, false otherwise
+         */
+        @Override
         public void interactWith(ICShopAssistant other, boolean isCellInteraction) {
             if (wantsViewInteraction()) {
                 gameState.acceptInteraction(other, isCellInteraction);
             }
         }
-        public void interactWith(Door door, boolean isCellInteraction) {
+
+        /**
+         * Interact with the given Door
+         * If the player wants cell interaction, use the Game State to pass the door
+         * @param other (Door): the Door to interact with, not null
+         * @param isCellInteraction (boolean): true if the interaction is a cell interaction, false otherwise
+         */
+        @Override
+        public void interactWith(Door other, boolean isCellInteraction) {
             if (isCellInteraction) {
-                PassDoorMessage message = new PassDoorMessage(gameState, door);
+                PassDoorMessage message = new PassDoorMessage(gameState, other);
                 gameState.send(message);
             }
         }
+
+        /**
+         * Interact with the given ProfOak
+         * If the player wants view interaction, delegate the interaction to the gameState
+         * @param other (ProfOak): the ProfOak to interact with, not null
+         * @param isCellInteraction (boolean): true if the interaction is a cell interaction, false otherwise
+         */
         @Override
         public void interactWith(ProfOak other, boolean isCellInteraction) {
             if (wantsViewInteraction()) {
                 gameState.acceptInteraction(other, isCellInteraction);
             }
         }
+
+        /**
+         * Interact with the given Garry
+         * If the player wants view interaction, delegate the interaction to the gameState
+         * @param other (Garry): the Garry to interact with, not null
+         * @param isCellInteraction (boolean): true if the interaction is a cell interaction, false otherwise
+         */
+        @Override
         public void interactWith(Garry other, boolean isCellInteraction){
             if (wantsViewInteraction()) {
                 gameState.acceptInteraction(other, isCellInteraction);

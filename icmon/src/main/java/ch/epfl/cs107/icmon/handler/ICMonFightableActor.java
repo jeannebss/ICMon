@@ -1,13 +1,9 @@
 package ch.epfl.cs107.icmon.handler;
 
-import ch.epfl.cs107.icmon.ICMon;
-import ch.epfl.cs107.icmon.actor.ICMonPlayer;
-import ch.epfl.cs107.icmon.actor.pokemon.Pokemon;
-import ch.epfl.cs107.icmon.area.ICMonBehavior;
-import ch.epfl.cs107.icmon.gamelogic.events.PokemonFightEvent;
-import ch.epfl.cs107.icmon.gamelogic.fights.ICMonFight;
-import ch.epfl.cs107.play.engine.actor.Entity;
-
 public interface ICMonFightableActor {
+
+    /**
+     * Makes the actor leave the area
+     */
     void leaveArea();
 }

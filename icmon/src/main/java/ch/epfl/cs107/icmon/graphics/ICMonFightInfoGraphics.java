@@ -23,19 +23,40 @@ import static ch.epfl.cs107.play.io.ResourcePath.getSprite;
  */
 public final class ICMonFightInfoGraphics implements Graphics, Positionable {
 
+    // The font size, final and static because it is a constant
     private static final float FONT_SIZE = .6f;
+
+    // The hp bar size, final and static because it is a constant
     private static final float HP_BAR_SIZE = 3.7f;
 
+    // The graphics' position, final because it won't change
     private final Vector position;
+
+    // The pokemon's properties, final because it won't change
     private final Pokemon.PokemonProperties properties;
 
+    // The graphics' background, final because it won't change
     private final ImageGraphics background;
+
+    // The graphics' text, final because it won't change
     private final TextGraphics name;
+
+    // The graphics' hp bar background, final because it won't change
     private final ImageGraphics hpBackground;
+
+    // The graphics' hp bar, final because it won't change
     private final ShapeGraphics hpBar;
+
+    // The position of the hp bar, final because it won't change
     private final Vector hpBarStart;
 
+    /**
+     * Default ICMonFightInfoGraphics constructor
+     * @param position (Vector): the position of the graphics
+     * @param properties (PokemonProperties): the properties of the pokemon
+     */
     public ICMonFightInfoGraphics(Vector position, Pokemon.PokemonProperties properties){
+
         // HR : set the position
         this.position = position;
         this.properties = properties;
@@ -61,34 +82,59 @@ public final class ICMonFightInfoGraphics implements Graphics, Positionable {
         hpBar.setParent(this);
     }
 
-
+    /**
+     * Draws the graphics
+     * @param canvas target, not null
+     */
     @Override
     public void draw(Canvas canvas) {
+
         // HR : Draw the background
         background.draw(canvas);
+
         // HR : Draw the name
         name.draw(canvas);
+
         // HR : Draw the HP Bar
         hpBackground.draw(canvas);
+
         // HR : Update the hp bar
         hpBar.setShape(new Polyline(hpBarStart, computeHpBarEnd(properties.hp(), properties.maxHp())));
         hpBar.draw(canvas);
     }
 
+    /**
+     * Computes the end of the hp bar
+     * @param hp (float): the hp of the pokemon
+     * @param maxhp (float): the max hp of the pokemon
+     * @return (Vector): the end of the hp bar
+     */
     private Vector computeHpBarEnd(float hp, float maxhp){
         return hpBarStart.add(HP_BAR_SIZE * hp / maxhp, 0);
     }
 
+    /**
+     * Gets the transform of the graphics
+     * @return (Transform): the transform of the graphics
+     */
     @Override
     public Transform getTransform() {
         return Transform.I.translated(getPosition().x, getPosition().y);
     }
 
+    /**
+     * Gets the position of the graphics
+     * @return (Vector): the position of the graphics
+     */
     @Override
     public Vector getPosition() {
         return position;
     }
 
+    /**
+     * Gets the velocity of the graphics
+     * @return (Vector): the velocity of the graphics
+     */
     @Override
     public Vector getVelocity() {
         return Vector.ZERO;

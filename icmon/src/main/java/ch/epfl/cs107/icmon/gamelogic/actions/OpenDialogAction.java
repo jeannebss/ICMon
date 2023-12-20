@@ -4,15 +4,28 @@ package ch.epfl.cs107.icmon.gamelogic.actions;/*
  */
 
 import ch.epfl.cs107.icmon.actor.ICMonPlayer;
-import ch.epfl.cs107.icmon.actor.pokemon.Pokemon;
 
 public class OpenDialogAction implements Action{
-    private ICMonPlayer player;
-    private String dialog;
+
+    //Player from which the action is performed
+    private final ICMonPlayer player;
+
+    //Dialog to open
+    private final String dialog;
+
+    /**
+     * Default OpenDialogAction constructor
+     * @param player (ICMonPlayer): player from which the action is performed
+     * @param dialog (String): dialog to open
+     */
     public OpenDialogAction(ICMonPlayer player,String dialog){
         this.player=player;
         this.dialog=dialog;
     }
+
+    /**
+     * Perform the action by opening the dialog
+     */
     @Override
     public void perform(){
         player.openDialog(dialog);

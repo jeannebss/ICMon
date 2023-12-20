@@ -15,24 +15,40 @@ import java.awt.*;
  */
 public final class ICMonFightTextGraphics extends ICMonFightInteractionGraphics {
 
+    // The text's font size, final and static because it is a constant
     private static final float FONT_SIZE = .6f;
+
+    // The maximum size of a line, final and static because it is a constant
     private static final int MAX_LINE_SIZE = 30;
 
+    // The lines of text, final because it won't change
     private final GraphicsEntity[] lines;
 
+    /**
+     * Default ICMonFightTextGraphics constructor
+     * @param scaleFactor (float): the scale factor
+     * @param text (String): the text to display
+     */
     public ICMonFightTextGraphics(float scaleFactor, String text) {
         super(scaleFactor);
+
         // HR : Prepare the lines
         lines = new GraphicsEntity[2];
         lines[0] = new GraphicsEntity(new Vector(1.5f, scaleFactor / 3 - 2f * FONT_SIZE), new TextGraphics("", FONT_SIZE, Color.WHITE, null, 0.0f, false, false, Vector.ZERO, TextAlign.Horizontal.LEFT, TextAlign.Vertical.MIDDLE,  1.0f, 1003));
         lines[1] = new GraphicsEntity(new Vector(1.5f, scaleFactor / 3 - 4f * FONT_SIZE), new TextGraphics("", FONT_SIZE, Color.WHITE, null, 0.0f, false, false, Vector.ZERO, TextAlign.Horizontal.LEFT, TextAlign.Vertical.MIDDLE, 1.0f, 1003));
+
         // HR : Fill the placeholders with the actual text
         textInPlaceholders(text);
     }
 
+    /**
+     * Draws the text linked to the fight interaction
+     * @param canvas (Canvas): the canvas on which the fight interaction is drawn
+     */
     @Override
     public void draw(Canvas canvas) {
         super.draw(canvas);
+
         // HR : Draw the lines
         for (var line : lines)
             line.draw(canvas);
@@ -42,13 +58,19 @@ public final class ICMonFightTextGraphics extends ICMonFightInteractionGraphics 
     // ==================================== UTILITY FUNCTIONS =====================================
     // ============================================================================================
 
+    /**
+     * Fills the placeholders with the actual text
+     * @param text (String): the text to display
+     */
     private void textInPlaceholders(String text){
         if(text == null)
             text = "";
         var cursor = 0;
         var lengthToPush = text.length()-cursor;
+
         // For each line
         for(int i = 0; i<2; i++){
+
             // If some text still need to be pushed : fill the next line
             if(lengthToPush <= 0)
                 ((TextGraphics)lines[i].getGraphics()).setText("");
@@ -73,5 +95,4 @@ public final class ICMonFightTextGraphics extends ICMonFightInteractionGraphics 
             lengthToPush = text.length()-cursor;
         }
     }
-
 }

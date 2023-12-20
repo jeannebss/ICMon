@@ -4,29 +4,26 @@ package ch.epfl.cs107.icmon.area.maps;/*
  */
 
 import ch.epfl.cs107.icmon.actor.Door;
-import ch.epfl.cs107.icmon.actor.items.ICBall;
 import ch.epfl.cs107.icmon.actor.npc.ICShopAssistant;
-import ch.epfl.cs107.icmon.actor.pokemon.Bulbizarre;
 import ch.epfl.cs107.icmon.area.ICMonArea;
-import ch.epfl.cs107.icmon.gamelogic.actions.LogAction;
-import ch.epfl.cs107.icmon.gamelogic.events.CollectItemEvent;
-import ch.epfl.cs107.icmon.gamelogic.events.ICMonEvent;
-import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.engine.actor.Background;
 import ch.epfl.cs107.play.engine.actor.Foreground;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.math.Orientation;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class Town extends ICMonArea {
+
+    /**
+     * Getter for the player spawn position
+     * @return (DiscreteCoordinates): the position where the player will spawn
+     */
     @Override
     public DiscreteCoordinates getPlayerSpawnPosition() {
         return new DiscreteCoordinates(5, 5);
     }
+
     /**
-     * ???
+     * Creates the area by registering the actors
      */
     @Override
     protected void createArea() {
@@ -39,14 +36,23 @@ public class Town extends ICMonArea {
         registerActor(new Door("shop",new DiscreteCoordinates(3,2),this,new DiscreteCoordinates(25,20)));
 
     }
+
     /**
-     * ???
-     * @return ???
+     * Getter for the title of the area
+     * It is used to load the corresponding .txt file
+     * It is "town" for this area
+     * @return (String): the title of the area
      */
     @Override
     public String getTitle() {
         return "town";
     }
+
+    /**
+     * updates the area
+     * @param deltaTime (float): the time elapsed since the last update
+     */
+    @Override
     public void update(float deltaTime){
         super.update(deltaTime);
     }

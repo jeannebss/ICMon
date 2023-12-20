@@ -4,38 +4,69 @@ package ch.epfl.cs107.icmon.gamelogic.fights;/*
  */
 
 import ch.epfl.cs107.icmon.actor.pokemon.Pokemon;
-import ch.epfl.cs107.icmon.actor.pokemon.actions.AttackAction;
 import ch.epfl.cs107.icmon.graphics.ICMonFightActionSelectionGraphics;
 import ch.epfl.cs107.icmon.graphics.ICMonFightArenaGraphics;
-import ch.epfl.cs107.icmon.graphics.ICMonFightInteractionGraphics;
 import ch.epfl.cs107.icmon.graphics.ICMonFightTextGraphics;
 import ch.epfl.cs107.play.engine.PauseMenu;
 import ch.epfl.cs107.play.window.Canvas;
 import ch.epfl.cs107.play.window.Keyboard;
-import com.sun.security.jgss.GSSUtil;
 
 import java.util.Objects;
 
 public class ICMonFight extends PauseMenu {
-    private Pokemon player;
-    private Pokemon opponent;
-    private ICMonFightArenaGraphics arena;
-    private State currentState;
-    private ICMonFightAction currentActionPlayer;
-    private ICMonFightAction currentActionOpponent;
-    private ICMonFightActionSelectionGraphics fightActionSelection;
-    private boolean end=false;
-    private boolean opponentIsDead=false;
 
+    // Pokemon of the player
+    private final Pokemon player;
+
+    // Pokemon of the opponent
+    private final Pokemon opponent;
+
+    // Arena of the fight
+    private final ICMonFightArenaGraphics arena;
+
+    // Current state of the fight
+    private State currentState;
+
+    // Current action of the player
+    private ICMonFightAction currentActionPlayer;
+
+    // Current action of the opponent
+    private ICMonFightAction currentActionOpponent;
+
+    // Graphics for the fight action selection
+    private ICMonFightActionSelectionGraphics fightActionSelection;
+
+    // Indicates if the fight is over
+    private boolean end=false;
+
+    /**
+     * Draws the menu
+     * @param canva (Canvas): the canvas to draw on
+     */
+    @Override
     public void drawMenu(Canvas canva){
         arena.draw(canva);
     }
+
+    /**
+     * Default ICMonFight constructor
+     * @param player (Pokemon): the player's pokemon
+     * @param opponent (Pokemon): the opponent's pokemon
+     */
     public ICMonFight(Pokemon player, Pokemon opponent){
         this.player=player;
         this.opponent=opponent;
         arena =new ICMonFightArenaGraphics(CAMERA_SCALE_FACTOR , player.properties(), opponent.properties());
         currentState = State.INTRODUCTION;
     }
+
+    /**
+     * Updates the fight by updating the current state
+     * Test if an Action can be performed and if it can, performs it
+     * If the fight is over, updates the end boolean
+     * @param deltaTime (float): the time elapsed since the last update
+     */
+    @Override
     public void update(float deltaTime){
         super.update(deltaTime);
         switch (currentState){
@@ -59,7 +90,7 @@ public class ICMonFight extends PauseMenu {
                 }
             }
             case EXECUTION_OF_THE_ACTION -> {
-                if (!currentActionPlayer.doAction(opponent) || !areAlives()){
+                if (!currentActionPlayer.doAction(opponent) || areDead()){
                     currentState=State.CONCLUSION;
                 } else {
                     currentActionPlayer.doAction(opponent,player);
@@ -72,20 +103,18 @@ public class ICMonFight extends PauseMenu {
                     if (Objects.equals(action.name(), "Attack")) {
                         currentActionOpponent = action;
                         System.out.println(currentActionOpponent.doAction(player));
-                        if (!currentActionOpponent.doAction(player) || !areAlives()) {
+                        if (!currentActionOpponent.doAction(player) || areDead()) {
                             currentState = State.CONCLUSION;
                         } else {
                             currentActionOpponent.doAction(player,opponent);
                             currentState = State.ACTION_SELECTION;
                         }
                     }
-
                 }
             }
             case CONCLUSION -> {
                 if (opponent.properties().hp()==0){
                     arena.setInteractionGraphics(new ICMonFightTextGraphics(CAMERA_SCALE_FACTOR , "The player has won the fight"));
-                    opponentIsDead=true;
                 } else if (!currentActionPlayer.doAction(opponent)) {
                     arena.setInteractionGraphics(new ICMonFightTextGraphics(CAMERA_SCALE_FACTOR , "The player decided not to continue the fight"));
                 } else if (player.properties().hp()==0){
@@ -98,19 +127,34 @@ public class ICMonFight extends PauseMenu {
                     end= true;
                 }
             }
-
-
         }
     }
-    private boolean areAlives(){
-        return player.isAlive() && opponent.isAlive();
+
+    /**
+     * Indicates if the pokemon are dead
+     * @return (boolean): true if the pokemon are dead, false otherwise
+     */
+    private boolean areDead(){
+        return !player.isAlive() || !opponent.isAlive();
     }
+
+    /**
+     * Indicates if the fight is over
+     * @return (boolean): true if the fight is over, false otherwise
+     */
     public boolean isRunning(){
         return !end;
     }
+
+    /**
+     * Indicates if the opponent is dead
+     * @return (boolean): true if the opponent is dead, false otherwise
+     */
     public boolean opponentIsDead(){
-        return opponentIsDead;
+        return !opponent.isAlive();
     }
+
+    // Nested class for the different states of the fight
     private enum State{
         INTRODUCTION , ACTION_SELECTION, EXECUTION_OF_THE_ACTION, ACTION_OF_THE_OPPONENT, CONCLUSION
     }

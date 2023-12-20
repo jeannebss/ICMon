@@ -3,16 +3,19 @@ package ch.epfl.cs107.icmon.area;/*
  *	Date:        28/11/2023
  */
 
-import ch.epfl.cs107.icmon.actor.Door;
-import ch.epfl.cs107.icmon.actor.pokemon.Pokemon;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.areagame.area.AreaBehavior;
 import ch.epfl.cs107.play.areagame.handler.AreaInteractionVisitor;
-import ch.epfl.cs107.play.math.DiscreteCoordinates;
 import ch.epfl.cs107.play.window.Window;
 import ch.epfl.cs107.icmon.handler.ICMonInteractionVisitor;
 
 public class ICMonBehavior extends AreaBehavior {
+
+    /**
+     * Default ICMonBehavior Constructor
+     * @param window (Window): graphic context, not null
+     * @param name   (String): name of the behavior image , not null
+     */
     public ICMonBehavior(Window window, String name) {
         super(window, name);
         int height = getHeight();
@@ -25,13 +28,14 @@ public class ICMonBehavior extends AreaBehavior {
         }
     }
 
+    //Nested class for the WalkingType
     public enum AllowedWalkingType {
-        //https://stackoverflow.com/questions/25761438/understanding-bufferedimage-getrgb-output-values
         NONE, // None
         SURF, // Only with surf
         FEET, // Only with feet
         ALL // All previous
     }
+    //Nested class for the CellType
     public enum ICMonCellType{
         NULL(0, AllowedWalkingType.NONE),
         WALL(-16777216, AllowedWalkingType.NONE),
@@ -43,36 +47,47 @@ public class ICMonBehavior extends AreaBehavior {
         WATER(-16776961, AllowedWalkingType.SURF),
         GRASS(-16743680, AllowedWalkingType.FEET);
 
+        // The int value of the CellType
         final int type;
+
+        // The AllowedWalkingType of the CellType
         final AllowedWalkingType walkingType;
 
+        /**
+         * Default ICMonCellType Constructor
+         * @param type (int): the int value of the CellType
+         * @param allowedWalkingType (AllowedWalkingType): the AllowedWalkingType of the CellType
+         */
         ICMonCellType(int type, AllowedWalkingType allowedWalkingType) {
             this.type = type;
             this.walkingType = allowedWalkingType;
         }
 
+        /**
+         * Method to get the CellType corresponding to the int value
+         * @param type (int): the int value of the CellType
+         * @return (ICMonCellType): the CellType corresponding to the int value
+         */
         public static ICMonCellType toType(int type) {
             for (ICMonCellType ict : ICMonCellType.values()) {
                 if (ict.type == type)
                     return ict;
             }
-            // When you add a new color, you can print the int value here before assign it to a type
-            System.out.println(type);
             return NULL;
         }
     }
 
-    /**
-     * Cell adapted to the Tuto2 game
-     */
+    // Nested class for the Cell
     public class ICMonCell extends AreaBehavior.Cell {
-        /// Type of the cell following the enum
+
+        // Type of the cell following the enum
         private final ICMonCellType type;
+
+        //Indicates if the cell is already taken by an Interactable
         private boolean alreadyTaken = false;
 
         /**
-         * Default Tuto2Cell Constructor
-         *
+         * Default ICMonCell Constructor
          * @param x    (int): x coordinate of the cell
          * @param y    (int): y coordinate of the cell
          * @param type (EnigmeCellType), not null
@@ -82,12 +97,22 @@ public class ICMonBehavior extends AreaBehavior {
             this.type = type;
         }
 
+        /**
+         * Method to know if an Interactable can leave the cell
+         * @param entity (Interactable), not null
+         * @return (boolean): true if the Interactable can leave the cell, false otherwise
+         */
         @Override
         protected boolean canLeave(Interactable entity) {
             alreadyTaken=false;
             return true;
         }
 
+        /**
+         * Method to know if an Interactable can enter the cell
+         * @param entity (Interactable), not null
+         * @return (boolean): true if the Interactable can enter the cell, false otherwise
+         */
         @Override
         protected boolean canEnter(Interactable entity) {
             if (entity == null || type.walkingType == AllowedWalkingType.NONE || alreadyTaken) {
@@ -100,21 +125,39 @@ public class ICMonBehavior extends AreaBehavior {
             }
         }
 
+        /**
+         * Method to know if a cell is interactable
+         * It is the case here
+         * @return (boolean): true if the cell is interactable, false otherwise
+         */
         @Override
         public boolean isCellInteractable() {
             return true;
         }
 
+        /**
+         * Method to know if a cell is view interactable
+         * It is not the case here
+         * @return (boolean): true if the cell is view interactable, false otherwise
+         */
         @Override
         public boolean isViewInteractable() {
             return false;
         }
 
-        //get the AllowedWalkingType of a cell
+        /**
+         * Method to get the AllowedWalkingType of the cell
+         * @return (AllowedWalkingType): the AllowedWalkingType of the cell
+         */
         public AllowedWalkingType walkingType(){
             return type.walkingType;
         }
 
+        /**
+         * Redirect the interaction to the ICMonInteractionVisitor
+         * @param v (AreaInteractionVisitor) : the visitor
+         * @param isCellInteraction (boolean): whether or not the interaction is a cell interaction
+         */
         @Override
         public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
             ((ICMonInteractionVisitor) v).interactWith(this , isCellInteraction);

@@ -12,21 +12,21 @@ import ch.epfl.cs107.play.window.Window;
 public abstract class ICMonArea extends Area {
 
     /**
-     * ???
+     * Creates the area
      */
     protected abstract void createArea();
 
     /**
-     * ???
-     * @return ???
+     * Gets the spawn position of the player
      */
     public abstract DiscreteCoordinates getPlayerSpawnPosition();
 
     /**
-     * ???
-     * @param window (Window): display context. Not null
+     * Begins the area
+     *
+     * @param window     (Window): display context. Not null
      * @param fileSystem (FileSystem): given file system. Not null
-     * @return ???
+     * @return (boolean): true if the area begins correctly
      */
     @Override
     public boolean begin(Window window, FileSystem fileSystem) {
@@ -39,12 +39,12 @@ public abstract class ICMonArea extends Area {
     }
 
     /**
-     * ???
-     * @return ???
+     * Gets the scale factor of the camera, final because it is a constant
+     *
+     * @return (float): the scale factor
      */
     @Override
     public final float getCameraScaleFactor() {
         return ICMon.CAMERA_SCALE_FACTOR;
     }
-
 }

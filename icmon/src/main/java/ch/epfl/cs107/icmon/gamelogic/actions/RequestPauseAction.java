@@ -4,13 +4,23 @@ package ch.epfl.cs107.icmon.gamelogic.actions;/*
  */
 
 import ch.epfl.cs107.icmon.ICMon;
-import ch.epfl.cs107.icmon.gamelogic.events.ICMonEvent;
 
 public class RequestPauseAction implements Action {
-    private ICMon.ICMonGameState gameState;
+
+    // The GameState used to request the pause, final because it won't change
+    private final ICMon.ICMonGameState gameState;
+
+    /**
+     * Default RequestPauseAction constructor
+     * @param gameState (ICMon.ICMonGameState): the GameState used to request the pause
+     */
     public RequestPauseAction(ICMon.ICMonGameState gameState){
         this.gameState=gameState;
     }
+
+    /**
+     * Performs the action by requesting the pause through the GameState
+     */
     @Override
     public void perform(){
         gameState.requestThePause();

@@ -11,13 +11,20 @@ import ch.epfl.cs107.icmon.actor.pokemon.Latios;
 import ch.epfl.cs107.icmon.area.maps.Lab;
 import ch.epfl.cs107.icmon.gamelogic.actions.GivePokemonAction;
 import ch.epfl.cs107.icmon.gamelogic.actions.LogAction;
-import ch.epfl.cs107.icmon.gamelogic.actions.OpenDialogAction;
 import ch.epfl.cs107.icmon.gamelogic.actions.RegisterinAreaAction;
-import ch.epfl.cs107.play.areagame.area.Area;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 
 public class FirstInteractionWithProfOakEvent extends ICMonEvent{
+
+    // Indicates if the player has interacted with ProfOak
     private boolean interacted=false;
+
+    /**
+     * Constructor for the FirstInteractionWithProfOakEvent
+     * @param manager (ICMonEventManager): the manager of the event
+     * @param player (ICMonPlayer): the player
+     * @param lab (Lab): the lab where the pokemon is registered
+     */
     public FirstInteractionWithProfOakEvent(ICMon.ICMonEventManager manager, ICMonPlayer player, Lab lab){
         super(manager,player);
         Latios latios = new Latios(lab,player.getOrientation(),new DiscreteCoordinates(11,4), true);
@@ -26,20 +33,39 @@ public class FirstInteractionWithProfOakEvent extends ICMonEvent{
         onComplete(new GivePokemonAction(player,latios));
         onComplete(new RegisterinAreaAction(lab,latios));
     }
-    public void interactWith(ProfOak oak , boolean isCellInteraction){
-        if (oak.wantsViewInteraction()) {
+
+    /**
+     * Interacts with the event by opening a dialog
+     * @param other (ProfOak): the prof oak
+     * @param isCellInteraction (boolean): whether the interaction is a cell interaction or not
+     */
+    @Override
+    public void interactWith(ProfOak other , boolean isCellInteraction){
+        if (other.wantsViewInteraction()) {
             player.openDialog("first_interaction_with_prof_oak");
             interacted = true;
         }
     }
-    public void interactWith(ICShopAssistant assistant , boolean isCellInteraction){
-        if (assistant.wantsViewInteraction()){
+
+    /**
+     * Interacts with the ICSHOPAssistant by opening a dialog
+     * @param other (ICShopAssistant): the assistant
+     * @param isCellInteraction (boolean): whether the interaction is a cell interaction or not
+     */
+    @Override
+    public void interactWith(ICShopAssistant other , boolean isCellInteraction){
+        if (other.wantsViewInteraction()){
             player.openDialog("first_interaction_with_oak_event_icshopassistant");
         }
     }
+
+    /**
+     * Updates the event
+     * @param deltaTime (float): the time elapsed since the last update
+     */
     @Override
     public void update(float deltaTime) {
-        if (!isCompleted() && interacted && !player.isInDialog()){
+        if (!isCompleted() && interacted && player.isNotInDialog()){
             complete();
         }
     }

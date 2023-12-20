@@ -5,16 +5,28 @@ package ch.epfl.cs107.icmon.gamelogic.mailbox;/*
 
 import ch.epfl.cs107.icmon.ICMon;
 import ch.epfl.cs107.icmon.actor.Door;
-import ch.epfl.cs107.icmon.actor.ICMonPlayer;
-import ch.epfl.cs107.icmon.area.ICMonArea;
 
 public class PassDoorMessage extends GamePlayMessage{
-    private ICMon.ICMonGameState gameState;
-    private Door door;
+
+    // The GameState to use, final because it won't change
+    private final ICMon.ICMonGameState gameState;
+
+    // The door to pass, final because it won't change
+    private final Door door;
+
+    /**
+     * Default PassDoorMessage constructor
+     * @param gameState (ICMonGameState): the game state
+     * @param door (Door): the door to pass
+     */
     public PassDoorMessage(ICMon.ICMonGameState gameState, Door door){
         this.gameState=gameState;
         this.door = door;
     }
+
+    /**
+     * Processes the message by passing the door through the game state
+     */
     @Override
     public void process() {
         gameState.passDoor(door);

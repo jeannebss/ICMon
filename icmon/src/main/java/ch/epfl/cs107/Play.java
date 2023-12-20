@@ -16,11 +16,13 @@ import ch.epfl.cs107.play.window.swing.SwingWindow;
  */
 public class Play {
 
-	/**
-	 * One second in nano second
-	 */
+	// One second in nano second
 	private static final float ONE_SEC = 1E9f;
+
+	// Height of the window, final and static because it is a constant
 	public static final int WINDOW_HEIGHT = 550;
+
+	// Width of the window, final and static because it is a constant
 	public static final int WINDOW_WIDTH = 550;
 
 	/**
@@ -46,6 +48,7 @@ public class Play {
 		try {
 
 			if (game.begin(window, fileSystem)) {
+
 				//recorder.start();
 				//replayer.start("zelda.xml");
 
@@ -81,13 +84,14 @@ public class Play {
 					//replayer.update();
 				}
 			}
+
 			//recorder.stop("zelda.xml");
 			game.end();
 
 		} finally {
+
 			// Release resources
 			window.dispose();
 		}
 	}
-
 }

@@ -4,5 +4,9 @@ package ch.epfl.cs107.icmon.gamelogic.mailbox;/*
  */
 
 public abstract class GamePlayMessage {
+
+    /*
+    * Processes the message
+     */
     public abstract void  process();
 }
