@@ -5,6 +5,7 @@ package ch.epfl.cs107.icmon.actor;/*
 
 import ch.epfl.cs107.icmon.ICMon;
 import ch.epfl.cs107.icmon.actor.items.ICBall;
+import ch.epfl.cs107.icmon.actor.items.ICCoin;
 import ch.epfl.cs107.icmon.actor.npc.Garry;
 import ch.epfl.cs107.icmon.actor.npc.ICShopAssistant;
 import ch.epfl.cs107.icmon.actor.npc.ProfOak;
@@ -35,7 +36,7 @@ import java.util.List;
 public class ICMonPlayer extends ICMonActor implements Interactor {
 
     //Animation duration in frame number, final and static because it's a constant
-    private final static int ANIMATION_DURATION = 2;
+    private final static int ANIMATION_DURATION = 3;
 
     //Handler for interactions, final because it won't change
     private final ICMonPlayerInteractionHandler handler = new ICMonPlayerInteractionHandler();
@@ -64,6 +65,9 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
     //List of the pokemons that can be used in the arena, final because it won't change
     private final List<Pokemon> pokemonsForTheArena;
 
+    //Boolean to know if the player is going left
+    private  boolean isLeft=false;
+
     /**
      * Default ICMonPlayer constructor
      * @param owner (Area): the area where the player is, not null
@@ -82,10 +86,11 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
         pokemons= new ArrayList<>();
         pokemonsForTheArena=new ArrayList<>();
         pokemonsForTheArena.add(new Bulbizarre(owner,orientation,coordinates));
-        pokemonsForTheArena.add(new Poussacha(owner,orientation,coordinates));
+        pokemonsForTheArena.add(new Poussacha(owner,orientation,coordinates,false));
         pokemonsForTheArena.add(new Cobray(owner,orientation,coordinates));
         pokemonsForTheArena.add(new Latios(owner,orientation,coordinates,false));
         pokemonsForTheArena.add(new Nidoqueen(owner,orientation,coordinates,false));
+        pokemonsForTheArena.add(new FireRed(owner,orientation,coordinates));
     }
 
     /**
@@ -135,7 +140,7 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
                 isInDialog = false;
             }
         } if (!isInDialog) {
-            //Keyboard keyboard = getOwnerArea().getKeyboard();
+            isLeft= keyboard.get(Keyboard.LEFT).isDown();
             moveIfPressed(Orientation.LEFT, keyboard.get(Keyboard.LEFT));
             moveIfPressed(Orientation.UP, keyboard.get(Keyboard.UP));
             moveIfPressed(Orientation.RIGHT, keyboard.get(Keyboard.RIGHT));
@@ -165,18 +170,22 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
 
     /**
      * Orientate and Move this player in the given orientation if the given button is down
+     * The pokemons follow the player
      * @param orientation (Orientation): given orientation, not null
      * @param b (Button): button corresponding to the given orientation, not null
      */
     private void moveIfPressed(Orientation orientation, Button b) {
         if (b.isDown()) {
             if (!isDisplacementOccurs()) {
-                for (Pokemon pokemon : pokemons){
-                    pokemon.changePosition(new DiscreteCoordinates(getCurrentMainCellCoordinates().x, getCurrentMainCellCoordinates().y -2));
-                }
                 sprite.orientate(orientation);
                 orientate(orientation);
                 move(ANIMATION_DURATION);
+                for (int i=0; i<pokemons.size(); ++i) {
+                    if (isLeft) {
+                        pokemons.get(i).changePosition(new DiscreteCoordinates(getCurrentMainCellCoordinates().x + i, getCurrentMainCellCoordinates().y - 2));}
+                    else {
+                        pokemons.get(pokemons.size()-(i+1)).changePosition(new DiscreteCoordinates(getCurrentMainCellCoordinates().x - i, getCurrentMainCellCoordinates().y - 2));}
+                }
             }
         }
     }
@@ -315,6 +324,23 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
         public void interactWith(ICBall other, boolean isCellInteraction) {
             if (wantsViewInteraction()) {
                 other.collect();
+            }
+        }
+
+        /**
+         * Interact with the given ICCoin
+         * If the player wants view interaction, collect the ICCoin
+         * Create a new Poussacha and add it to the list of the pokemons of the player
+         * @param other (ICBall): the ICCoin to interact with, not null
+         * @param isCellInteraction (boolean): true if the interaction is a cell interaction, false otherwise
+         */
+        @Override
+        public void interactWith(ICCoin other, boolean isCellInteraction) {
+            if (wantsViewInteraction()) {
+                other.collect();
+                Poussacha poussacha = new Poussacha(getOwnerArea(),getOrientation(),new DiscreteCoordinates(21,22),true);
+                pokemons.add(poussacha);
+                getOwnerArea().registerActor(poussacha);
             }
         }
 

@@ -5,12 +5,12 @@ package ch.epfl.cs107.icmon.gamelogic.events;/*
 
 import ch.epfl.cs107.icmon.ICMon;
 import ch.epfl.cs107.icmon.actor.ICMonPlayer;
+import ch.epfl.cs107.icmon.actor.npc.Garry;
 import ch.epfl.cs107.icmon.actor.npc.ICShopAssistant;
 import ch.epfl.cs107.icmon.actor.npc.ProfOak;
 import ch.epfl.cs107.icmon.actor.pokemon.Latios;
 import ch.epfl.cs107.icmon.area.maps.Lab;
 import ch.epfl.cs107.icmon.gamelogic.actions.GivePokemonAction;
-import ch.epfl.cs107.icmon.gamelogic.actions.LogAction;
 import ch.epfl.cs107.icmon.gamelogic.actions.RegisterinAreaAction;
 import ch.epfl.cs107.play.math.DiscreteCoordinates;
 
@@ -28,14 +28,14 @@ public class FirstInteractionWithProfOakEvent extends ICMonEvent{
     public FirstInteractionWithProfOakEvent(ICMon.ICMonEventManager manager, ICMonPlayer player, Lab lab){
         super(manager,player);
         Latios latios = new Latios(lab,player.getOrientation(),new DiscreteCoordinates(11,4), true);
-        onStart(new LogAction("first action started"));
-        onComplete(new LogAction("first action finished"));
+        //onStart(new LogAction("first action started"));
+        //onComplete(new LogAction("first action finished"));
         onComplete(new GivePokemonAction(player,latios));
         onComplete(new RegisterinAreaAction(lab,latios));
     }
 
     /**
-     * Interacts with the event by opening a dialog
+     * Interacts with the Prof oak by opening a dialog
      * @param other (ProfOak): the prof oak
      * @param isCellInteraction (boolean): whether the interaction is a cell interaction or not
      */
@@ -56,6 +56,18 @@ public class FirstInteractionWithProfOakEvent extends ICMonEvent{
     public void interactWith(ICShopAssistant other , boolean isCellInteraction){
         if (other.wantsViewInteraction()){
             player.openDialog("first_interaction_with_oak_event_icshopassistant");
+        }
+    }
+
+    /**
+     * Interacts with Garry by opening a dialog
+     * @param other (Garry): the garry that the player interacts with
+     * @param isCellInteraction (boolean): indicates if the interaction is a cell interaction
+     */
+    @Override
+    public void interactWith(Garry other , boolean isCellInteraction) {
+        if (other.wantsViewInteraction()) {
+            player.openDialog("first_interaction_with_garry");
         }
     }
 

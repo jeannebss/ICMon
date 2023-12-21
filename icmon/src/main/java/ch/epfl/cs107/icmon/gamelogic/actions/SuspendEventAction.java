@@ -3,6 +3,7 @@ package ch.epfl.cs107.icmon.gamelogic.actions;/*
  *	Date:        16/12/2023
  */
 
+import ch.epfl.cs107.icmon.ICMon;
 import ch.epfl.cs107.icmon.gamelogic.events.ICMonEvent;
 
 import java.util.List;
@@ -12,28 +13,24 @@ public class SuspendEventAction implements Action{
     // The event to keep, final because it should not change
     private final ICMonEvent event;
 
-    //The events to suspend, final because it should not change
-    private final List<ICMonEvent> events;
+    // The game state, final because it should not change
+    private final ICMon.ICMonGameState gameState;
 
     /**
      * Constructor for the SuspendEventAction
      * @param event (ICMonEvent): the event to suspend
-     * @param events (List<ICMonEvent>): the events to suspend
+     * @param gameState (List<ICMonEvent>): the events to suspend
      */
-    public SuspendEventAction(ICMonEvent event, List<ICMonEvent> events){
+    public SuspendEventAction(ICMonEvent event, ICMon.ICMonGameState gameState) {
         this.event=event;
-        this.events=events;
+        this.gameState=gameState;
     }
 
     /**
-     * Performs the action by suspending the events
+     * Performs the action by suspending the others events through the game state
      */
     @Override
     public void perform(){
-        for (ICMonEvent icMonEvent : events) {
-            if (icMonEvent != event) {
-                icMonEvent.suspend();
-            }
-        }
+        gameState.suspendOtherEvents(event);
     }
 }

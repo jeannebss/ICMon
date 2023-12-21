@@ -6,10 +6,10 @@ package ch.epfl.cs107.icmon;/*
 import ch.epfl.cs107.icmon.actor.Door;
 import ch.epfl.cs107.icmon.actor.ICMonPlayer;
 import ch.epfl.cs107.icmon.actor.items.ICBall;
+import ch.epfl.cs107.icmon.actor.items.ICCoin;
 import ch.epfl.cs107.icmon.actor.pokemon.Pokemon;
 import ch.epfl.cs107.icmon.area.ICMonArea;
 import ch.epfl.cs107.icmon.area.maps.*;
-import ch.epfl.cs107.icmon.gamelogic.actions.*;
 import ch.epfl.cs107.icmon.gamelogic.events.*;
 import ch.epfl.cs107.icmon.gamelogic.mailbox.ICMonMailBox;
 import ch.epfl.cs107.icmon.gamelogic.mailbox.GamePlayMessage;
@@ -17,8 +17,7 @@ import ch.epfl.cs107.icmon.handler.ICMonInteractionVisitor;
 import ch.epfl.cs107.play.areagame.AreaGame;
 import ch.epfl.cs107.play.areagame.actor.Interactable;
 import ch.epfl.cs107.play.io.FileSystem;
-import ch.epfl.cs107.play.math.DiscreteCoordinates;
-import ch.epfl.cs107.play.math.Orientation;
+import ch.epfl.cs107.play.math.*;
 import ch.epfl.cs107.play.window.Keyboard;
 import ch.epfl.cs107.play.window.Window;
 
@@ -44,6 +43,9 @@ public final class ICMon extends AreaGame {
 
     // The List of the unregistered events, final because it should not change
     private final List<ICMonEvent> unregisteredEvents= new ArrayList<>();
+
+    // The List of the suspended events, final because it should not change
+    private final List<ICMonEvent> eventsSuspended= new ArrayList<>();
 
     // The mailbox of the game, final because it should not change
     private final ICMonMailBox mailBox = new ICMonMailBox();
@@ -108,7 +110,8 @@ public final class ICMon extends AreaGame {
      */
     public void events(Town town,Lab lab){
         ICBall ball = new ICBall(town, new DiscreteCoordinates(6,6));
-        ICMonChainedEvent event = new ICMonChainedEvent(manager,player, new IntroductionEvent(manager,player),new FirstInteractionWithProfOakEvent(manager,player,lab), new CollectItemEvent(manager,player,ball,town), new FirstInteractionWithGarryEvent(manager,player),new EndOfTheGameEvent(manager,player));
+        ICCoin coin = new ICCoin(town, new DiscreteCoordinates(21,21));
+        ICMonChainedEvent event = new ICMonChainedEvent(manager,player, new IntroductionEvent(manager,player),new FirstInteractionWithProfOakEvent(manager,player,lab), new CollectItemEvent(manager,player,ball,coin,town), new FirstInteractionWithGarryEvent(manager,player),new EndOfTheGameEvent(manager,player));
         event.start();
     }
 
@@ -177,10 +180,10 @@ public final class ICMon extends AreaGame {
         }
         player.leaveArea();
         ICMonArea currentArea = (ICMonArea) setCurrentArea(areaName, false);
-        for (Pokemon pokemon : player.getPokemons()){
-            pokemon.enterArea(currentArea,new DiscreteCoordinates(coordinates.x, coordinates.y-1));
+        for (int i=0; i<player.getPokemons().size();++i){
+            player.getPokemons().get(i).enterArea(currentArea,new DiscreteCoordinates(coordinates.x+i, coordinates.y-1));
         }
-        player.enterArea(currentArea,coordinates );
+        player.enterArea(currentArea,coordinates);
     }
 
     // Nested class for the game state
@@ -246,19 +249,29 @@ public final class ICMon extends AreaGame {
         }
 
         /**
-         * Suspends the other events
-         * @param event (ICMonEvent): the event that suspends the other events
+         * Suspends the current events
+         * Add them to the eventsSuspended list
+         * * @param event (ICMonEvent): the event that suspends the other events
          */
         public void suspendOtherEvents(ICMonEvent event){
-            new SuspendEventAction(event,currentEvents).perform();
+            for (ICMonEvent icMonEvent : currentEvents) {
+                if (icMonEvent != event) {
+                    icMonEvent.suspend();
+                    eventsSuspended.add(icMonEvent);
+                }
+            }
         }
 
         /**
-         * Resumes the other events
+         * Resumes the suspended events
          * @param event (ICMonEvent): the event that resumes the other events
          */
         public void resumeOtherEvents(ICMonEvent event){
-            new ResumeEventAction(event,currentEvents).perform();
+            for(ICMonEvent e: eventsSuspended){
+                if(e!=event){
+                    e.resume();
+                }
+            }
         }
     }
 

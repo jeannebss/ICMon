@@ -140,20 +140,9 @@ public abstract class ICMonEvent implements Updatable, ICMonInteractionVisitor {
     }
 
     /**
-     * @return (boolean): true if the event has started, false otherwise
-     */
-    public final boolean hasStarted(){
-        return hasStarted;
-    }
-
-/**
      * @return (boolean): true if the event has been completed, false otherwise
      */
     public final boolean isCompleted(){
         return isCompleted;
-    }
-
-    public final boolean isSuspended(){
-        return isSuspended;
     }
 }

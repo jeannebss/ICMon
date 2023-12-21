@@ -3,6 +3,7 @@ package ch.epfl.cs107.icmon.handler;
 import ch.epfl.cs107.icmon.actor.Door;
 import ch.epfl.cs107.icmon.actor.ICMonPlayer;
 import ch.epfl.cs107.icmon.actor.items.ICBall;
+import ch.epfl.cs107.icmon.actor.items.ICCoin;
 import ch.epfl.cs107.icmon.actor.npc.Garry;
 import ch.epfl.cs107.icmon.actor.npc.ICShopAssistant;
 import ch.epfl.cs107.icmon.actor.npc.ProfOak;
@@ -33,8 +34,14 @@ public interface ICMonInteractionVisitor extends AreaInteractionVisitor {
      * @param other (ICBall): the other ICBall
      * @param isCellInteraction (boolean): true if the interaction is between two cells, false otherwise
      */
-    default void interactWith(ICBall other, boolean isCellInteraction){
-    }
+    default void interactWith(ICBall other, boolean isCellInteraction){}
+
+    /**
+     * Interacts with an ICCoin
+     * @param other (ICBall): the other ICCoin
+     * @param isCellInteraction (boolean): true if the interaction is between two cells, false otherwise
+     */
+    default void interactWith(ICCoin other, boolean isCellInteraction){}
 
     /**
      * Interacts with an ICShopAssistant

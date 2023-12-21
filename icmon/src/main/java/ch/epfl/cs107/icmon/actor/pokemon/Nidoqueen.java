@@ -22,7 +22,7 @@ public class Nidoqueen extends Pokemon{
      * @param takeCellSpace (boolean): indicates if the pokemon takes cell space
      */
     public Nidoqueen(Area owner, Orientation orientation, DiscreteCoordinates coordinates, boolean takeCellSpace){
-        super(owner,orientation,coordinates,"nidoqueen",10,5,new RunAwayAction(),new AttackAction());
+        super(owner,orientation,coordinates,"nidoqueen",10,2,new RunAwayAction(),new AttackAction());
         this.takeCellSpace=takeCellSpace;
     }
 

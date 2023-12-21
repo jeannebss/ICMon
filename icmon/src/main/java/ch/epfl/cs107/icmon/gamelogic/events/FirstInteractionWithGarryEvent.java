@@ -6,7 +6,6 @@ package ch.epfl.cs107.icmon.gamelogic.events;/*
 import ch.epfl.cs107.icmon.ICMon;
 import ch.epfl.cs107.icmon.actor.ICMonPlayer;
 import ch.epfl.cs107.icmon.actor.npc.Garry;
-import ch.epfl.cs107.icmon.gamelogic.actions.LogAction;
 
 public class FirstInteractionWithGarryEvent extends ICMonEvent{
 
@@ -16,6 +15,7 @@ public class FirstInteractionWithGarryEvent extends ICMonEvent{
     //The player that interacts with Garry, final because it should not change
     private final ICMonPlayer player;
 
+
     /**
      * Constructor for the FirstInteractionWithGarryEvent
      * @param manager (ICMonEventManager): the manager of the event
@@ -24,8 +24,8 @@ public class FirstInteractionWithGarryEvent extends ICMonEvent{
     public FirstInteractionWithGarryEvent(ICMon.ICMonEventManager manager, ICMonPlayer player){
         super(manager,player);
         this.player=player;
-        onStart(new LogAction("interaction with Garry started"));
-        onComplete(new LogAction("interaction with Garry finished"));
+        //onStart(new LogAction("interaction with Garry started"));
+        //onComplete(new LogAction("interaction with Garry finished"));
     }
 
     /**
@@ -34,13 +34,12 @@ public class FirstInteractionWithGarryEvent extends ICMonEvent{
      * @param isCellInteraction (boolean): indicates if the interaction is a cell interaction
      */
     @Override
-    public void interactWith(Garry other , boolean isCellInteraction){
+    public void interactWith(Garry other , boolean isCellInteraction) {
         if (other.wantsViewInteraction()) {
             player.fight(other, player.getPokemons());
-            interacted=true;
+            interacted = true;
         }
     }
-
     /**
      * Updates the event
      * @param deltaTime (float): the time elapsed since the last update

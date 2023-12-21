@@ -98,11 +98,9 @@ public class ICMonFight extends PauseMenu {
                 }
             }
             case ACTION_OF_THE_OPPONENT -> {
-                System.out.println(opponent.properties().hp());
                 for (ICMonFightAction action : opponent.listActions()){
                     if (Objects.equals(action.name(), "Attack")) {
                         currentActionOpponent = action;
-                        System.out.println(currentActionOpponent.doAction(player));
                         if (!currentActionOpponent.doAction(player) || areDead()) {
                             currentState = State.CONCLUSION;
                         } else {

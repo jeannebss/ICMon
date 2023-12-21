@@ -20,8 +20,8 @@ public class EndOfTheGameEvent extends ICMonEvent {
      */
     public EndOfTheGameEvent(ICMon.ICMonEventManager manager, ICMonPlayer player) {
         super(manager, player);
-        onStart(new LogAction("End of the game Starte"));
-        onComplete(new LogAction("End of the game finished"));
+        //onStart(new LogAction("Event End of the game Started"));
+        onComplete(new LogAction("End of the game"));
     }
 
     /**

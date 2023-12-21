@@ -12,16 +12,16 @@ public class RegisterEventAction implements Action {
     private final ICMonEvent event;
 
     // GameState used to register the event, final because it should not be modified
-    private final ICMon.ICMonEventManager game;
+    private final ICMon.ICMonEventManager manager;
 
     /**
      * Constructor for the RegisterEventAction
-     * @param game (ICMon.ICMonEventManager): the game to register the event to
+     * @param manager (ICMon.ICMonEventManager): the game to register the event to
      * @param event (ICMonEvent): the event to register
      */
-    public RegisterEventAction(ICMon.ICMonEventManager game, ICMonEvent event){
+    public RegisterEventAction(ICMon.ICMonEventManager manager, ICMonEvent event){
         this.event = event;
-        this.game = game;
+        this.manager = manager;
     }
 
     /**
@@ -29,6 +29,6 @@ public class RegisterEventAction implements Action {
      */
     @Override
     public void perform() {
-        game.registerEvent(event);
+        manager.registerEvent(event);
     }
 }

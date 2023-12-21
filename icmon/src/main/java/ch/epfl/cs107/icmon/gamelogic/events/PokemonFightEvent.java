@@ -15,14 +15,8 @@ public class PokemonFightEvent extends ICMonEvent{
     // The Fight menu, final because it won't change
     private final ICMonFight pauseMenu;
 
-    // GameState used to suspend/resume events, final because it won't change
-    private final ICMon.ICMonGameState gameState;
-
     // The Garry, if there is one
     private Garry garry;
-
-    // Indicates if the event has started yet
-    private boolean startedYet=false;
 
     /**
      * Default PokemonFightEvent constructor
@@ -35,11 +29,12 @@ public class PokemonFightEvent extends ICMonEvent{
     public PokemonFightEvent(ICMonPlayer player,ICMon.ICMonEventManager manager, ICMon.ICMonGameState gameState, ICMonFight pauseMenu, ICMonFightableActor actor){
         super(manager,player);
         this.pauseMenu=pauseMenu;
-        this.gameState=gameState;
-        onStart(new LogAction("suspension des événements en cours à cause d’un événement combat"));
+        //onStart(new LogAction("suspension des événements en cours à cause d’un événement combat"));
         onStart(new SetPauseMenuAction(this,gameState));
         onStart(new RequestPauseAction(gameState));
+        onStart(new SuspendEventAction(this,gameState));
         onComplete(new RequestResumeAction(gameState));
+        onComplete(new ResumeEventAction(this,gameState));
         if (actor instanceof Garry){
             onComplete(new LeaveAreaAction(((Garry) actor).getPokemon()));
             garry=(Garry) actor;
@@ -54,16 +49,11 @@ public class PokemonFightEvent extends ICMonEvent{
      */
     @Override
     public void update(float deltaTime) {
-        if (hasStarted() && !startedYet) {
-            gameState.suspendOtherEvents(this);
-            startedYet = true;
-        }
         if (!isCompleted() && !pauseMenu.isRunning()){
             if (garry!=null && pauseMenu.opponentIsDead()){
                 onComplete(new LeaveAreaAction(garry));
             }
             complete();
-            gameState.resumeOtherEvents(this);
         }
     }
 

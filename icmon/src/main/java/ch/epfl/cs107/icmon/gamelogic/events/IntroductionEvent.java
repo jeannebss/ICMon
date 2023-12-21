@@ -5,7 +5,6 @@ package ch.epfl.cs107.icmon.gamelogic.events;/*
 
 import ch.epfl.cs107.icmon.ICMon;
 import ch.epfl.cs107.icmon.actor.ICMonPlayer;
-import ch.epfl.cs107.icmon.gamelogic.actions.LogAction;
 import ch.epfl.cs107.icmon.gamelogic.actions.OpenDialogAction;
 
 public class IntroductionEvent extends ICMonEvent{
@@ -18,8 +17,8 @@ public class IntroductionEvent extends ICMonEvent{
     public IntroductionEvent(ICMon.ICMonEventManager manager, ICMonPlayer player){
         super(manager,player);
         onStart(new OpenDialogAction(player,"welcome_to_icmon"));
-        onStart(new LogAction("introduction started"));
-        onComplete(new LogAction("introduction finished"));
+        //onStart(new LogAction("introduction started"));
+        //onComplete(new LogAction("introduction finished"));
     }
 
     /**
