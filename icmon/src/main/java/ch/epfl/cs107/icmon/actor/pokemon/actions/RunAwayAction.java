@@ -24,7 +24,7 @@ public class RunAwayAction implements ICMonFightAction {
      * @return (boolean): true if the action can be done, false otherwise
      */
     @Override
-    public boolean doAction(Pokemon target) {
-        return false;
+    public boolean cantDoAction(Pokemon target) {
+        return true;
     }
 }

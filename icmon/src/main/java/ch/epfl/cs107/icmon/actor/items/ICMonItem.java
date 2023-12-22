@@ -41,6 +41,7 @@ public abstract class ICMonItem extends CollectableAreaEntity {
 
     /**
      * Defines if the ICMonItem is View Interactable
+     * By default, it is not
      * @return (boolean) : true if the ICBall is View Interactable, false otherwise.
      */
     @Override
@@ -50,6 +51,7 @@ public abstract class ICMonItem extends CollectableAreaEntity {
 
     /**
      * Defines if the ICMonItem is Cell Interactable
+     * By default, it is
      * @return (boolean) : true if the ICBall is Cell Interactable, false otherwise.
      */
     @Override
@@ -59,6 +61,7 @@ public abstract class ICMonItem extends CollectableAreaEntity {
 
     /**
      * Defines if the ICMonItem takes Cell Space
+     * By default, it does
      * @return (boolean) : true if the ICBall takes Cell Space, false otherwise.
      */
     @Override

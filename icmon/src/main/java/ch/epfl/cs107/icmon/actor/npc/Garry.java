@@ -16,6 +16,7 @@ public class Garry extends NPCActor implements ICMonFightableActor {
 
     //Garry's pokemon, final because it never changes
     private final Nidoqueen pokemon;
+
     /**
      * Default Garry constructor
      * @param area        (Area): Owner area. Not null
@@ -24,9 +25,10 @@ public class Garry extends NPCActor implements ICMonFightableActor {
      */
     public Garry(Area area, Orientation orientation, DiscreteCoordinates coordinates) {
         super(area, orientation, coordinates, "actors/garry");
-        pokemon =new Nidoqueen(area, orientation, new DiscreteCoordinates(1,5), true);
+        pokemon = new Nidoqueen(area, orientation, new DiscreteCoordinates(1,5), true);
         pokemon.enterArea(area,new DiscreteCoordinates(1,5));
     }
+
     /**
      * Redirects the interaction to the ICMonInteractionVisitor
      * @param v (AreaInteractionVisitor) : the visitor
@@ -36,8 +38,9 @@ public class Garry extends NPCActor implements ICMonFightableActor {
     public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
         ((ICMonInteractionVisitor) v).interactWith(this, isCellInteraction);
     }
+
     /**
-     * Getter for the pokemon
+     * Getter for garry's pokemon
      * @return (Pokemon) : the pokemon
      */
     public Pokemon getPokemon(){

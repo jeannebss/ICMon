@@ -13,6 +13,7 @@ public class ICMonBehavior extends AreaBehavior {
 
     /**
      * Default ICMonBehavior Constructor
+     *
      * @param window (Window): graphic context, not null
      * @param name   (String): name of the behavior image , not null
      */
@@ -35,8 +36,9 @@ public class ICMonBehavior extends AreaBehavior {
         FEET, // Only with feet
         ALL // All previous
     }
+
     //Nested class for the CellType
-    public enum ICMonCellType{
+    public enum ICMonCellType {
         NULL(0, AllowedWalkingType.NONE),
         WALL(-16777216, AllowedWalkingType.NONE),
         BUILDING(-8750470, AllowedWalkingType.NONE),
@@ -55,7 +57,8 @@ public class ICMonBehavior extends AreaBehavior {
 
         /**
          * Default ICMonCellType Constructor
-         * @param type (int): the int value of the CellType
+         *
+         * @param type               (int): the int value of the CellType
          * @param allowedWalkingType (AllowedWalkingType): the AllowedWalkingType of the CellType
          */
         ICMonCellType(int type, AllowedWalkingType allowedWalkingType) {
@@ -65,6 +68,7 @@ public class ICMonBehavior extends AreaBehavior {
 
         /**
          * Method to get the CellType corresponding to the int value
+         *
          * @param type (int): the int value of the CellType
          * @return (ICMonCellType): the CellType corresponding to the int value
          */
@@ -88,6 +92,7 @@ public class ICMonBehavior extends AreaBehavior {
 
         /**
          * Default ICMonCell Constructor
+         *
          * @param x    (int): x coordinate of the cell
          * @param y    (int): y coordinate of the cell
          * @param type (EnigmeCellType), not null
@@ -99,17 +104,19 @@ public class ICMonBehavior extends AreaBehavior {
 
         /**
          * Method to know if an Interactable can leave the cell
+         *
          * @param entity (Interactable), not null
          * @return (boolean): true if the Interactable can leave the cell, false otherwise
          */
         @Override
         protected boolean canLeave(Interactable entity) {
-            alreadyTaken=false;
+            alreadyTaken = false;
             return true;
         }
 
         /**
          * Method to know if an Interactable can enter the cell
+         *
          * @param entity (Interactable), not null
          * @return (boolean): true if the Interactable can enter the cell, false otherwise
          */
@@ -117,9 +124,9 @@ public class ICMonBehavior extends AreaBehavior {
         protected boolean canEnter(Interactable entity) {
             if (entity == null || type.walkingType == AllowedWalkingType.NONE || alreadyTaken) {
                 return false;
-            }else {
-                if (entity.takeCellSpace()){
-                    alreadyTaken=true;
+            } else {
+                if (entity.takeCellSpace()) {
+                    alreadyTaken = true;
                 }
                 return true;
             }
@@ -128,6 +135,7 @@ public class ICMonBehavior extends AreaBehavior {
         /**
          * Method to know if a cell is interactable
          * It is the case here
+         *
          * @return (boolean): true if the cell is interactable, false otherwise
          */
         @Override
@@ -138,6 +146,7 @@ public class ICMonBehavior extends AreaBehavior {
         /**
          * Method to know if a cell is view interactable
          * It is not the case here
+         *
          * @return (boolean): true if the cell is view interactable, false otherwise
          */
         @Override
@@ -147,20 +156,22 @@ public class ICMonBehavior extends AreaBehavior {
 
         /**
          * Method to get the AllowedWalkingType of the cell
+         *
          * @return (AllowedWalkingType): the AllowedWalkingType of the cell
          */
-        public AllowedWalkingType walkingType(){
+        public AllowedWalkingType walkingType() {
             return type.walkingType;
         }
 
         /**
          * Redirect the interaction to the ICMonInteractionVisitor
-         * @param v (AreaInteractionVisitor) : the visitor
+         *
+         * @param v                 (AreaInteractionVisitor) : the visitor
          * @param isCellInteraction (boolean): whether or not the interaction is a cell interaction
          */
         @Override
         public void acceptInteraction(AreaInteractionVisitor v, boolean isCellInteraction) {
-            ((ICMonInteractionVisitor) v).interactWith(this , isCellInteraction);
+            ((ICMonInteractionVisitor) v).interactWith(this, isCellInteraction);
         }
     }
 }

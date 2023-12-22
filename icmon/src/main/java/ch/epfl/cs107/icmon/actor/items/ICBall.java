@@ -18,6 +18,7 @@ public class ICBall extends ICMonItem{
     public ICBall(Area area, DiscreteCoordinates position){
         super(area,position,"items/icball");
     }
+
     /**
      * Defines if the ICBall is view interactable
      * It is the case
@@ -27,6 +28,7 @@ public class ICBall extends ICMonItem{
     public boolean isViewInteractable() {
         return true;
     }
+
     /**
      * Redirects the interaction to the ICMonInteractionVisitor
      * @param v (AreaInteractionVisitor) : the visitor

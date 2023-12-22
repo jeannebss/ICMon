@@ -36,7 +36,7 @@ import java.util.List;
 public class ICMonPlayer extends ICMonActor implements Interactor {
 
     //Animation duration in frame number, final and static because it's a constant
-    private final static int ANIMATION_DURATION = 3;
+    private final static int ANIMATION_DURATION = 8;
 
     //Handler for interactions, final because it won't change
     private final ICMonPlayerInteractionHandler handler = new ICMonPlayerInteractionHandler();
@@ -44,8 +44,8 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
     //Sprite of the player
     private OrientedAnimation sprite;
 
-    //Array of the two possible orientations of the player, final because it won't change
-    private final OrientedAnimation[] orientations = {new OrientedAnimation("actors/player",ANIMATION_DURATION/2,Orientation.DOWN,this),new OrientedAnimation("actors/player_water",ANIMATION_DURATION/2,Orientation.DOWN,this)};
+    //Array of the two possible animations of the player, final because it won't change
+    private final OrientedAnimation[] animations = {new OrientedAnimation("actors/player",ANIMATION_DURATION/2,Orientation.DOWN,this),new OrientedAnimation("actors/player_water",ANIMATION_DURATION/2,Orientation.DOWN,this)};
 
     //State of the game, final because it won't change
     private final ICMon.ICMonGameState gameState;
@@ -85,12 +85,12 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
         this.manager= manager;
         pokemons= new ArrayList<>();
         pokemonsForTheArena=new ArrayList<>();
-        pokemonsForTheArena.add(new Bulbizarre(owner,orientation,coordinates));
+        pokemonsForTheArena.add(new Bulbizarre(owner,orientation,coordinates, false));
         pokemonsForTheArena.add(new Poussacha(owner,orientation,coordinates,false));
-        pokemonsForTheArena.add(new Cobray(owner,orientation,coordinates));
+        pokemonsForTheArena.add(new Cobray(owner,orientation,coordinates,false));
         pokemonsForTheArena.add(new Latios(owner,orientation,coordinates,false));
         pokemonsForTheArena.add(new Nidoqueen(owner,orientation,coordinates,false));
-        pokemonsForTheArena.add(new FireRed(owner,orientation,coordinates));
+        pokemonsForTheArena.add(new FireRed(owner,orientation,coordinates, false));
     }
 
     /**
@@ -105,7 +105,7 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
      * Getter for the list of the pokemons that can be used in the arena
      * @return (List<Pokemon>): a copy of the list of the pokemons that can be used in the arena
      */
-    public List<Pokemon> getPokemonsForTheArena(){ return new ArrayList<>(pokemonsForTheArena);}
+    private List<Pokemon> getPokemonsForTheArena(){ return new ArrayList<>(pokemonsForTheArena);}
 
     /**
      * Add a pokemon to the list of the pokemons of the player
@@ -153,7 +153,7 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
         }
         for (int i=0; i<pokemons.size(); ++i){
             Pokemon pokemon = pokemons.get(i);
-            if (!pokemon.isAlive()){
+            if (pokemon.isDead()){
                 new LeaveAreaAction(pokemon).perform();
                 pokemons.remove(pokemon);
             }
@@ -305,11 +305,11 @@ public class ICMonPlayer extends ICMonActor implements Interactor {
         public void interactWith(ICMonBehavior.ICMonCell other, boolean isCellInteraction) {
             if (isCellInteraction) {
                 if (other.walkingType() == ICMonBehavior.AllowedWalkingType.FEET) {
-                    orientations[0].orientate(getOrientation());
-                    sprite =orientations[0];
+                    animations[0].orientate(getOrientation());
+                    sprite =animations[0];
                 } else if (other.walkingType() == ICMonBehavior.AllowedWalkingType.SURF) {
-                    orientations[1].orientate(getOrientation());
-                    sprite = orientations[1];
+                    animations[1].orientate(getOrientation());
+                    sprite = animations[1];
                 }
             }
         }

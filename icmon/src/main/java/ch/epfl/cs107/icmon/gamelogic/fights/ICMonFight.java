@@ -90,7 +90,7 @@ public class ICMonFight extends PauseMenu {
                 }
             }
             case EXECUTION_OF_THE_ACTION -> {
-                if (!currentActionPlayer.doAction(opponent) || areDead()){
+                if (currentActionPlayer.cantDoAction(opponent) || areDead()){
                     currentState=State.CONCLUSION;
                 } else {
                     currentActionPlayer.doAction(opponent,player);
@@ -101,7 +101,7 @@ public class ICMonFight extends PauseMenu {
                 for (ICMonFightAction action : opponent.listActions()){
                     if (Objects.equals(action.name(), "Attack")) {
                         currentActionOpponent = action;
-                        if (!currentActionOpponent.doAction(player) || areDead()) {
+                        if (currentActionOpponent.cantDoAction(player) || areDead()) {
                             currentState = State.CONCLUSION;
                         } else {
                             currentActionOpponent.doAction(player,opponent);
@@ -113,11 +113,11 @@ public class ICMonFight extends PauseMenu {
             case CONCLUSION -> {
                 if (opponent.properties().hp()==0){
                     arena.setInteractionGraphics(new ICMonFightTextGraphics(CAMERA_SCALE_FACTOR , "The player has won the fight"));
-                } else if (!currentActionPlayer.doAction(opponent)) {
+                } else if (currentActionPlayer.cantDoAction(opponent)) {
                     arena.setInteractionGraphics(new ICMonFightTextGraphics(CAMERA_SCALE_FACTOR , "The player decided not to continue the fight"));
                 } else if (player.properties().hp()==0){
                     arena.setInteractionGraphics(new ICMonFightTextGraphics(CAMERA_SCALE_FACTOR , "The opponent has won the fight"));
-                } else if (!currentActionOpponent.doAction(player)){
+                } else if (currentActionOpponent.cantDoAction(player)){
                     arena.setInteractionGraphics(new ICMonFightTextGraphics(CAMERA_SCALE_FACTOR , "The opponent decided not to continue the fight"));
                 }
                 Keyboard keyboard = getKeyboard();
@@ -133,7 +133,7 @@ public class ICMonFight extends PauseMenu {
      * @return (boolean): true if the pokemon are dead, false otherwise
      */
     private boolean areDead(){
-        return !player.isAlive() || !opponent.isAlive();
+        return player.isDead() || opponent.isDead();
     }
 
     /**
@@ -149,7 +149,7 @@ public class ICMonFight extends PauseMenu {
      * @return (boolean): true if the opponent is dead, false otherwise
      */
     public boolean opponentIsDead(){
-        return !opponent.isAlive();
+        return opponent.isDead();
     }
 
     // Nested class for the different states of the fight

@@ -49,7 +49,7 @@ public class PokemonSelectionEvent extends ICMonEvent{
      * Getter for the selection menu of the game
      * @return (PokemonSelectionMenu): the selection menu of the game
      */
-    public PokemonSelectionMenu getPauseMenu(){
+    public PokemonSelectionMenu getSelectionMenu(){
         return selectionMenu;
     }
 }

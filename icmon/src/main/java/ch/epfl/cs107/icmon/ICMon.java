@@ -244,7 +244,7 @@ public final class ICMon extends AreaGame {
                 setPauseMenu(pokemonEvent.getPauseMenu());
             } else if (event instanceof PokemonSelectionEvent){
                 PokemonSelectionEvent pokemonEvent = (PokemonSelectionEvent) event;
-                setPauseMenu(pokemonEvent.getPauseMenu());
+                setPauseMenu(pokemonEvent.getSelectionMenu());
             }
         }
 

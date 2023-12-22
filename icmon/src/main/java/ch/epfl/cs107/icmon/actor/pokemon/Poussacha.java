@@ -11,9 +11,6 @@ import ch.epfl.cs107.play.math.Orientation;
 
 public class Poussacha extends Pokemon{
 
-    // Indicates if the pokemon takes cell space, final because it won't change
-    private final boolean takeCellSpace;
-
     /**
      * Default Poussacha constructor
      * @param owner (Area): Owner area. Not null
@@ -22,17 +19,5 @@ public class Poussacha extends Pokemon{
      * @param takeCellSpace (boolean): indicates if the pokemon takes cell space
      */
     public Poussacha(Area owner, Orientation orientation, DiscreteCoordinates coordinates, boolean takeCellSpace){
-        super(owner,orientation,coordinates,"poussacha",30,4,new RunAwayAction(),new AttackAction());
-        this.takeCellSpace=takeCellSpace;
-    }
-
-    /**
-     * Getter for the takeCellSpace attribute
-     * To know if the pokemon takes cell space
-     * @return (boolean): the takeCellSpace attribute
-     */
-    @Override
-    public boolean takeCellSpace() {
-        return takeCellSpace;
-    }
+        super(owner,orientation,coordinates,"poussacha",30,4,takeCellSpace,new RunAwayAction(),new AttackAction());}
 }

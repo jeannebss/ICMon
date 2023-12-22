@@ -22,7 +22,7 @@ public class PokemonSelectionMenu extends PauseMenu {
     // Indicates if the menu has ended
     private boolean end= false;
 
-    // The list of the player's pokemons
+    // The list of the player's pokemons, final because it won't change
     private final List<Pokemon> pokemons;
 
     // The current choice of the player

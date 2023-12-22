@@ -24,8 +24,8 @@ public class AttackAction implements ICMonFightAction {
      * @return (boolean): true if the action can be performed on the target
      */
     @Override
-    public boolean doAction(Pokemon target) {
-        return target != null;
+    public boolean cantDoAction(Pokemon target) {
+        return target == null;
     }
 
     /**

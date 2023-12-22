@@ -16,10 +16,10 @@ public interface ICMonFightAction {
     String name();
 
     /**
-     * Getter to know if the action can be performed
-     * @return (boolean): true if the action can be performed, false otherwise
+     * Getter to know if the action can not be performed
+     * @return (boolean): true if the action can not be performed, false otherwise
      */
-    boolean doAction(Pokemon target);
+    boolean cantDoAction(Pokemon target);
 
     /**
      * Performs the action

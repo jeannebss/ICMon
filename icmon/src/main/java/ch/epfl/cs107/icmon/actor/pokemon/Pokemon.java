@@ -34,8 +34,12 @@ public abstract class Pokemon extends ICMonActor implements ICMonFightableActor 
     private final int damagePoints;
     //Indicates the sprite of the pokemon, final because it won't change
     private final Sprite sprite;
+
     //Indicates the list of actions of the pokemon, final because it won't change
     private final List<ICMonFightAction> actions;
+
+    //Indicates if the pokemon takes cell space, final because it won't change
+    private final boolean takeCellSpace;
 
     /**
      * Default constructor for the Pokemon
@@ -46,13 +50,15 @@ public abstract class Pokemon extends ICMonActor implements ICMonFightableActor 
      * @param maxHp (float) : Max hp of the pokemon, not null
      * @param damagePoints (int) : Damage points of the pokemon, not null
      * @param fightActions (ICMonFightAction) : Fight actions of the pokemon, not null
+     * @param takeCellSpace (boolean) : True if the pokemon takes cell space, false otherwise
      */
-    public Pokemon(Area owner, Orientation orientation, DiscreteCoordinates coordinates, String name, float maxHp, int damagePoints, ICMonFightAction... fightActions) {
+    public Pokemon(Area owner, Orientation orientation, DiscreteCoordinates coordinates, String name, float maxHp, int damagePoints, boolean takeCellSpace,ICMonFightAction... fightActions) {
         super(owner, orientation, coordinates);
         this.name = name;
         this.currentHp = maxHp;
         this.maxHp = maxHp;
         this.damagePoints = damagePoints;
+        this.takeCellSpace= takeCellSpace;
         sprite = new RPGSprite("pokemon/" + name, 1, 1, this);
         actions = Arrays.asList(fightActions);
     }
@@ -66,11 +72,11 @@ public abstract class Pokemon extends ICMonActor implements ICMonFightableActor 
     }
 
     /**
-     * Getter to know if the pokemon is alive
-     * @return (boolean) : True if the pokemon is alive, false otherwise
+     * Getter to know if the pokemon is dead
+     * @return (boolean) : True if its current hp is less or equal to 0, false otherwise
      */
-    public boolean isAlive() {
-        return currentHp > 0;
+    public boolean isDead() {
+        return !(currentHp > 0);
     }
 
     /** Inflicts damage to the pokemon
@@ -118,7 +124,7 @@ public abstract class Pokemon extends ICMonActor implements ICMonFightableActor 
      */
     @Override
     public boolean takeCellSpace() {
-        return super.takeCellSpace();
+        return takeCellSpace;
     }
 
     /**
